@@ -90,7 +90,7 @@ class OwnerPinFeedbackTests {
 
     @Test
     void invalidFormatShowsValidationErrorWithoutSuccess() throws Exception {
-        String validationMessage = "Use exactly 4 numerical digits for the owner PIN.";
+        String validationMessage = "Use 4 to 12 numerical digits for the owner PIN.";
         doThrow(new IllegalArgumentException(validationMessage)).when(pinService).updatePin("123", "4567");
 
         MvcResult result = mvc.perform(post("/owner/setup")

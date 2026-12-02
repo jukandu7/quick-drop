@@ -35,14 +35,14 @@
                    name="pin"
                    type="password"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,12}"
                    minlength="4"
-                   maxlength="4"
+                   maxlength="12"
                    autocomplete="current-password"
                    th:attr="aria-invalid=${error != null},aria-describedby=${error != null ? 'login-pin-help login-error' : 'login-pin-help'}"
                    autofocus
                    required>
-            <small id="login-pin-help">Enter exactly four digits.</small>
+            <small id="login-pin-help">Enter your owner PIN (4 to 12 digits).</small>
             <button type="submit">Open owner dashboard</button>
         </form>
 

@@ -50,7 +50,7 @@ References: [jpackage](https://docs.oracle.com/en/java/javase/26/docs/specs/man/
 
 - **Send and receive:** drag and drop files, track upload progress, and retry failed uploads.
 - **Download together:** select multiple files to download as a ZIP.
-- **Connect your devices:** unlock the dashboard with a four-digit owner PIN.
+- **Connect your devices:** unlock the dashboard with an owner PIN of 4 to 12 digits.
 - **Share selected files:** generate download links and QR codes.
 - **Accept guest uploads:** create temporary upload-only links without sharing your owner PIN.
 - **Set file expiration:** choose one hour, 24 hours, seven days, or no expiration.
@@ -100,7 +100,7 @@ Quick Drop stores uploaded copies on the computer running the app, not on every 
 
 The default run configuration uses **unencrypted HTTP** for trusted local networks. To protect PINs, session cookies, and files in transit, use the HTTPS configuration below.
 
-1. On the host computer, visit [Owner PIN setup](http://localhost:8080/owner/setup) and choose a four-digit PIN. Access through localhost already has owner permissions.
+1. On the host computer, visit [Owner PIN setup](http://localhost:8080/owner/setup) and choose a PIN of 4 to 12 digits (6 or more is recommended). Access through localhost already has owner permissions.
 2. On another device on the same network, choose **Connect your own device** on the dashboard, then open the displayed address on the other device or scan the optional QR code.
 3. Enter the owner PIN to open the dashboard. Owner access includes uploading, viewing, downloading, sharing, and deleting files.
 4. Choose or drop files in **Add files** to upload automatically. Browse, download, or manage them in **Your files** directly below.
@@ -111,7 +111,7 @@ To share downloads, select files in **Your files** and choose **Share selected f
 
 Replacing a file invalidates its previous download link and any combined links containing that version. To invalidate links without deleting files, select the files and choose **Disable existing links**. This also revokes combined links containing those files; their contents and expiration settings are preserved. Create fresh links afterward if needed. Revocation cannot remove copies already downloaded or retract bytes from a download that has already started.
 
-Owner login allows five attempts per client before a one-minute cooldown. Repeated bursts double the cooldown up to 15 minutes; 30 minutes without an admitted attempt resets the client history. All attempts, including successful and malformed submissions, count. Across all clients, at most 30 attempts per minute and two simultaneous PIN checks are allowed. Blocked requests return HTTP 429 with a retry time. Limits use the direct connection address, are held in memory, and reset when the app restarts. Clients behind one proxy share a limit. Existing authenticated sessions and local dashboard access remain available during cooldowns.
+Owner login allows five attempts per client before a one-minute cooldown. Repeated bursts double the cooldown up to 15 minutes; 30 minutes without an admitted attempt resets the client history. All attempts, including successful and malformed submissions, count. Across all clients, at most 30 attempts per minute and two simultaneous PIN checks are allowed. Blocked requests return HTTP 429 with a retry time. Limits use the direct connection address, are held in memory, and reset when the app restarts. Clients behind one proxy share a limit, and IPv6 addresses in the same /64 count as one client. After 10 wrong PINs in a row from any combination of devices, remote sign-in locks completely, even for the correct PIN, until you choose **Unlock remote sign-in** on the host computer's dashboard, change the owner PIN, or restart the app. This stops an attacker on your network from guessing the PIN by switching addresses. Existing authenticated sessions and local dashboard access remain available during cooldowns.
 
 PIN changes require the current PIN once setup is complete. Forms and browser uploads include a session-bound CSRF token; requests with missing tokens or a foreign browser origin are rejected. After restarting the server or signing out, refresh old tabs before submitting another action. API clients must first load a page, retain its session cookie, and send its token as `X-CSRF-Token` (or `_csrf` for URL-encoded forms).
 

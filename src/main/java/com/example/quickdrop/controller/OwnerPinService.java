@@ -21,7 +21,13 @@ import java.util.Properties;
 @Service
 public class OwnerPinService {
 
-    private static final String PIN_FORMAT = "four-digit-v1";
+    // Same PBKDF2 hash either way; the label records which length rule wrote it.
+    private static final String PIN_FORMAT = "digits-v1";
+    private static final String LEGACY_PIN_FORMAT = "four-digit-v1";
+    static final int MIN_DIGITS = 4;
+    static final int MAX_DIGITS = 12;
+    static final String FORMAT_MESSAGE =
+            "Use " + MIN_DIGITS + " to " + MAX_DIGITS + " numerical digits for the owner PIN.";
     private static final int ITERATIONS = 210_000;
     private static final int KEY_LENGTH_BITS = 256;
     private static final int SALT_LENGTH_BYTES = 16;
@@ -61,7 +67,8 @@ public class OwnerPinService {
             properties.load(inputStream);
         }
 
-        if (!PIN_FORMAT.equals(properties.getProperty("format"))) {
+        String format = properties.getProperty("format");
+        if (!PIN_FORMAT.equals(format) && !LEGACY_PIN_FORMAT.equals(format)) {
             return;
         }
 
@@ -179,14 +186,13 @@ public class OwnerPinService {
 
     public void validate(String pin) {
         if (!isValidFormat(pin)) {
-            throw new IllegalArgumentException(
-                    "Use exactly 4 numerical digits for the owner PIN."
-            );
+            throw new IllegalArgumentException(FORMAT_MESSAGE);
         }
     }
 
     static boolean isValidFormat(String pin) {
-        return pin != null && pin.length() == 4 && pin.matches("[0-9]{4}");
+        return pin != null && pin.length() >= MIN_DIGITS && pin.length() <= MAX_DIGITS
+                && pin.matches("[0-9]+");
     }
 
     private byte[] deriveHash(String pin, byte[] pinSalt) {

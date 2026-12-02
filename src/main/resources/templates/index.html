@@ -35,6 +35,13 @@
 </div>
 <p id="pin-notice" role="status" aria-live="polite"
    th:if="${pinNotice}" th:text="${pinNotice}"></p>
+<div id="remote-lock-notice" role="alert" th:if="${remoteSignInLocked}">
+    <p>Remote sign-in is locked because someone entered too many wrong PINs. Other devices cannot unlock the dashboard until you unlock it here. If you did not make those attempts, consider changing your owner PIN.</p>
+    <form action="/owner/unlock" method="post">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <button type="submit">Unlock remote sign-in</button>
+    </form>
+</div>
 <main id="main-content" class="dashboard-grid" tabindex="-1">
 <div class="transfer-workspace">
 <section id="add-files-panel" aria-labelledby="add-files-heading">
@@ -177,7 +184,7 @@
     <ol>
         <li>Connect it to the same local network (Wi-Fi, Ethernet, or hotspot).</li>
         <li>Open a browser and type or paste the address below into its address bar.</li>
-        <li>Enter your four-digit owner PIN, then add files or download them from Your files.</li>
+        <li>Enter your owner PIN, then add files or download them from Your files.</li>
     </ol>
     <p><a id="owner-address" th:href="${shareBaseUrl}" th:text="${shareBaseUrl}" hidden></a></p>
     <button id="copy-owner-link" type="button" disabled>Copy address</button>

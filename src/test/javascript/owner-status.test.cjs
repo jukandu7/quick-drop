@@ -396,7 +396,7 @@ test('the dashboard places full device access ahead of collapsed guest-only acce
     assert.match(primary, /Connect your own device/);
     assert.match(primary, /id="owner-qr"/);
     assert.match(primary, /id="copy-owner-link"/);
-    assert.match(primary, /(?:four|4)[- ]digit (?:owner )?PIN/i);
+    assert.match(primary, /owner PIN/i);
     for (const capability of [/upload/i, /(?:view|files appear)/i, /download/i, /delet/i]) {
         assert.match(primary, capability);
     }

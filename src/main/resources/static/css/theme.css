@@ -293,6 +293,17 @@ input::placeholder, textarea::placeholder { color: #a6b4c6; }
 
 .error { color: #ffaaa3; }
 
+#remote-lock-notice {
+    max-width: 36rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #76514f;
+    border-radius: 0.5rem;
+    background: #352126;
+    color: #ffd2cc;
+}
+
+#remote-lock-notice p { margin: 0 0 0.75rem; }
+
 .transport-notice {
     background: #352c18;
     border: 1px solid #8a713a;

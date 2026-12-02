@@ -2,12 +2,14 @@ package com.example.quickdrop.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
@@ -15,6 +17,9 @@ import java.io.IOException;
 @Controller
 @RequestMapping("/owner")
 public class OwnerController {
+
+    static final String LOCKED_MESSAGE = "Remote sign-in is locked after too many wrong PINs. "
+            + "Unlock it from Quick Drop on the host computer.";
 
     private final OwnerAccessService ownerAccessService;
     private final OwnerPinService ownerPinService;
@@ -76,7 +81,7 @@ public class OwnerController {
 
         boolean reserved = false;
         if (configured) {
-            long retryAfter = loginThrottle.acquire(request.getRemoteAddr());
+            long retryAfter = loginThrottle.acquire(LoginThrottle.clientKey(request.getRemoteAddr()));
             if (retryAfter > 0) {
                 response.setStatus(429);
                 response.setHeader("Retry-After", Long.toString(retryAfter));
@@ -99,6 +104,8 @@ public class OwnerController {
             if (reserved) loginThrottle.complete();
         }
 
+        // A new PIN makes any guesses so far worthless, so remote sign-in reopens.
+        loginThrottle.unlock();
         redirectAttributes.addFlashAttribute(
                 "pinNotice",
                 configured
@@ -122,6 +129,9 @@ public class OwnerController {
                 "setupRequired",
                 !ownerPinService.isConfigured()
         );
+        if (loginThrottle.isLocked()) {
+            model.addAttribute("error", LOCKED_MESSAGE);
+        }
         return "owner-login";
     }
 
@@ -140,9 +150,15 @@ public class OwnerController {
 
         model.addAttribute("setupRequired", false);
 
-        // Use the socket peer, never untrusted forwarded-IP headers.
-        long retryAfter = loginThrottle.acquire(request.getRemoteAddr());
         response.setHeader("Cache-Control", "no-store");
+        if (loginThrottle.isLocked()) {
+            response.setStatus(HttpStatus.LOCKED.value());
+            model.addAttribute("error", LOCKED_MESSAGE);
+            return "owner-login";
+        }
+
+        // Use the socket peer, never untrusted forwarded-IP headers.
+        long retryAfter = loginThrottle.acquire(LoginThrottle.clientKey(request.getRemoteAddr()));
         if (retryAfter > 0) {
             response.setStatus(429);
             response.setHeader("Retry-After", Long.toString(retryAfter));
@@ -158,12 +174,35 @@ public class OwnerController {
             loginThrottle.complete();
         }
         if (!matches) {
+            loginThrottle.recordFailure();
+            if (loginThrottle.isLocked()) {
+                response.setStatus(HttpStatus.LOCKED.value());
+                model.addAttribute("error", LOCKED_MESSAGE);
+                return "owner-login";
+            }
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             model.addAttribute("error", "That owner PIN is incorrect.");
             return "owner-login";
         }
 
+        loginThrottle.recordSuccess();
         ownerAccessService.authenticate(request);
+        return "redirect:/";
+    }
+
+    @PostMapping("/unlock")
+    public String unlockRemoteSignIn(
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        // Only someone at the host computer may reopen remote sign-in.
+        if (!ownerAccessService.isLocalRequest(request)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Unlock remote sign-in from the host computer.");
+        }
+        loginThrottle.unlock();
+        redirectAttributes.addFlashAttribute("pinNotice",
+                "Remote sign-in unlocked. Other devices can enter the owner PIN again.");
         return "redirect:/";
     }
 

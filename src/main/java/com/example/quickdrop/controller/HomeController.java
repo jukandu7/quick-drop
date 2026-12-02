@@ -30,8 +30,10 @@ public class HomeController {
     private final OwnerAccessService ownerAccessService;
     private final OwnerPinService ownerPinService;
     private final TransferLimits limits;
+    private final LoginThrottle loginThrottle;
 
-    public HomeController(ShareLinkService shareLinkService, ReceiveLinkService receiveLinkService, FileEventService fileEventService, PublicUrlService publicUrls, OwnerAccessService ownerAccessService, OwnerPinService ownerPinService, TransferLimits limits) {
+    public HomeController(ShareLinkService shareLinkService, ReceiveLinkService receiveLinkService, FileEventService fileEventService, PublicUrlService publicUrls, OwnerAccessService ownerAccessService, OwnerPinService ownerPinService, TransferLimits limits, LoginThrottle loginThrottle) {
+        this.loginThrottle = loginThrottle;
         this.shareLinkService = shareLinkService;
         this.receiveLinkService = receiveLinkService;
         this.fileEventService = fileEventService;
@@ -77,6 +79,11 @@ public class HomeController {
         model.addAttribute(
                 "localOwner",
                 ownerAccessService.isLocalRequest(request)
+        );
+        // Only the host can act on a lockout, so only the host sees it.
+        model.addAttribute(
+                "remoteSignInLocked",
+                ownerAccessService.isLocalRequest(request) && loginThrottle.isLocked()
         );
 
         return "index";

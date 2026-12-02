@@ -83,7 +83,7 @@ class LoginThrottleTests {
         OwnerAccessService access = mock(OwnerAccessService.class);
         when(pins.isConfigured()).thenReturn(true);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new OwnerController(access, pins, throttle)).build();
-        for (String pin : new String[]{"", "123", "12345", "abcd", "１２３４"}) {
+        for (String pin : new String[]{"", "123", "1234567890123", "abcd", "１２３４"}) {
             mvc.perform(post("/owner/login").param("pin", pin))
                     .andExpect(status().isUnauthorized());
         }
@@ -116,5 +116,71 @@ class LoginThrottleTests {
                     .isInstanceOf(IllegalStateException.class);
         }
         verify(access, times(3)).matchesPin("1234");
+    }
+
+    @Test
+    void tenWrongPinsFromRotatingAddressesLockRemoteSignInEvenForTheRightPin() throws Exception {
+        OwnerPinService pins = mock(OwnerPinService.class);
+        OwnerAccessService access = mock(OwnerAccessService.class);
+        when(pins.isConfigured()).thenReturn(true);
+        when(access.matchesPin("2468")).thenReturn(true);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new OwnerController(access, pins, throttle)).build();
+        for (int i = 0; i < LoginThrottle.LOCKOUT_FAILURES; i++) {
+            String address = "192.0.2." + i;
+            mvc.perform(post("/owner/login").param("pin", "0000")
+                            .with(request -> { request.setRemoteAddr(address); return request; }))
+                    .andExpect(status().is(i == LoginThrottle.LOCKOUT_FAILURES - 1 ? 423 : 401));
+        }
+        assertThat(throttle.isLocked()).isTrue();
+        mvc.perform(post("/owner/login").param("pin", "2468")
+                        .with(request -> { request.setRemoteAddr("198.51.100.7"); return request; }))
+                .andExpect(status().is(423))
+                .andExpect(model().attribute("error", OwnerController.LOCKED_MESSAGE));
+        verify(access, never()).authenticate(any());
+
+        throttle.unlock();
+        mvc.perform(post("/owner/login").param("pin", "2468")
+                        .with(request -> { request.setRemoteAddr("198.51.100.7"); return request; }))
+                .andExpect(status().isFound());
+        verify(access).authenticate(any());
+    }
+
+    @Test
+    void successfulLoginResetsTheConsecutiveFailureCount() {
+        for (int i = 0; i < LoginThrottle.LOCKOUT_FAILURES - 1; i++) throttle.recordFailure();
+        throttle.recordSuccess();
+        for (int i = 0; i < LoginThrottle.LOCKOUT_FAILURES - 1; i++) throttle.recordFailure();
+        assertThat(throttle.isLocked()).isFalse();
+        throttle.recordFailure();
+        assertThat(throttle.isLocked()).isTrue();
+    }
+
+    @Test
+    void onlyTheHostComputerCanUnlockRemoteSignIn() throws Exception {
+        OwnerPinService pins = mock(OwnerPinService.class);
+        OwnerAccessService access = mock(OwnerAccessService.class);
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(new OwnerController(access, pins, throttle)).build();
+        for (int i = 0; i < LoginThrottle.LOCKOUT_FAILURES; i++) throttle.recordFailure();
+
+        when(access.isLocalRequest(any())).thenReturn(false);
+        mvc.perform(post("/owner/unlock")).andExpect(status().isForbidden());
+        assertThat(throttle.isLocked()).isTrue();
+
+        when(access.isLocalRequest(any())).thenReturn(true);
+        mvc.perform(post("/owner/unlock")).andExpect(status().isFound()).andExpect(redirectedUrl("/"));
+        assertThat(throttle.isLocked()).isFalse();
+    }
+
+    @Test
+    void ipv6AddressesInOneSlash64ShareALimitButIpv4AddressesDoNot() {
+        assertThat(LoginThrottle.clientKey("2001:db8:1:2::1"))
+                .isEqualTo(LoginThrottle.clientKey("2001:db8:1:2:ffff:eeee:dddd:cccc"));
+        assertThat(LoginThrottle.clientKey("2001:db8:1:2::1"))
+                .isNotEqualTo(LoginThrottle.clientKey("2001:db8:1:3::1"));
+        assertThat(LoginThrottle.clientKey("192.0.2.1")).isEqualTo("192.0.2.1");
+        assertThat(LoginThrottle.clientKey("192.0.2.2")).isNotEqualTo(LoginThrottle.clientKey("192.0.2.1"));
+
+        burst(LoginThrottle.clientKey("2001:db8:1:2::1"), 5);
+        assertThat(throttle.acquire(LoginThrottle.clientKey("2001:db8:1:2::beef"))).isEqualTo(60);
     }
 }

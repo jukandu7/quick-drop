@@ -69,7 +69,7 @@ test('connection is available beside file transfers with a typeable address befo
     assert.match(connectionText, /phone/i);
     assert.match(connectionText, /same (?:local )?(?:Wi-Fi|network)/i);
     assert.match(connectionText, /(?:type|enter|paste)[\s\S]*(?:address|browser)/i);
-    assert.match(connectionText, /(?:four|4)[- ]digit (?:owner )?PIN/i);
+    assert.match(connectionText, /owner PIN/i);
 });
 
 

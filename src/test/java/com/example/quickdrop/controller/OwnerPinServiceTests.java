@@ -96,10 +96,10 @@ class OwnerPinServiceTests {
         byte[] originalFile = Files.readAllBytes(pinFile);
         String originalVersion = pinService.authenticationVersion();
 
-        for (String invalid : new String[]{null, "", "123", "12345", "abcd", " 1234", "1234 "}) {
+        for (String invalid : new String[]{null, "", "123", "1234567890123", "abcd", "12a4", " 1234", "1234 ", "１２３４"}) {
             assertThatThrownBy(() -> pinService.save(invalid))
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessage("Use exactly 4 numerical digits for the owner PIN.");
+                    .hasMessage("Use 4 to 12 numerical digits for the owner PIN.");
             assertThat(Files.readAllBytes(pinFile)).isEqualTo(originalFile);
             assertThat(pinService.authenticationVersion()).isEqualTo(originalVersion);
         }

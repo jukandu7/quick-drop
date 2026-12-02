@@ -40,7 +40,7 @@
             <label th:if="${configured}" for="current-pin">Current owner PIN</label>
             <input th:if="${configured}" id="current-pin" class="pin-input"
                    name="currentPin" type="password" inputmode="numeric"
-                   pattern="[0-9]{4}" minlength="4" maxlength="4"
+                   pattern="[0-9]{4,12}" minlength="4" maxlength="12"
                    autocomplete="current-password" th:attr="aria-invalid=${error != null},aria-describedby=${error != null ? 'pin-error' : null}" required>
             <label for="pin">New owner PIN</label>
             <input id="pin"
@@ -48,9 +48,9 @@
                    name="pin"
                    type="password"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,12}"
                    minlength="4"
-                   maxlength="4"
+                   maxlength="12"
                    th:attr="aria-invalid=${error != null},aria-describedby=${error != null ? 'pin-rules pin-error' : 'pin-rules'}"
                    autocomplete="new-password"
                    autofocus
@@ -62,14 +62,14 @@
                    name="confirmPin"
                    type="password"
                    inputmode="numeric"
-                   pattern="[0-9]{4}"
+                   pattern="[0-9]{4,12}"
                    minlength="4"
-                   maxlength="4"
+                   maxlength="12"
                    th:attr="aria-invalid=${error != null},aria-describedby=${error != null ? 'pin-rules pin-error' : 'pin-rules'}"
                    autocomplete="new-password"
                    required>
 
-            <small id="pin-rules" th:text="${configured} ? 'Use exactly four numerical digits, different from your current PIN.' : 'Use exactly four numerical digits.'">Use exactly four numerical digits.</small>
+            <small id="pin-rules" th:text="${configured} ? 'Use 4 to 12 numerical digits, different from your current PIN. 6 or more is recommended.' : 'Use 4 to 12 numerical digits. 6 or more is recommended.'">Use 4 to 12 numerical digits. 6 or more is recommended.</small>
 
             <button type="submit"
                     th:text="${configured} ? 'Change owner PIN' : 'Create owner PIN'">
