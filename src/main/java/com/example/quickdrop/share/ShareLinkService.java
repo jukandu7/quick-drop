@@ -182,7 +182,7 @@ public class ShareLinkService {
     public StorageSnapshot snapshot() {
         return read(() -> new StorageSnapshot(repository.findAll().stream().filter(this::available)
                 .sorted(Comparator.comparing(SharedFile::getFilename))
-                .map(file -> new FileEntry(file.getFilename(), file.getToken(), file.getExpiresAt(), size(pathFor(file)))).toList(), usedBytes()));
+                .flatMap(this::entryIfReadable).toList(), usedBytes()));
     }
 
     public long usedStorage() { return read(this::usedBytes); }
@@ -321,12 +321,15 @@ public class ShareLinkService {
     private void drainPendingDeletes() {
         try {
             List<PendingFileDeletion> jobs = transaction.execute(status -> pendingDeletes.findAll());
+            if (jobs.isEmpty()) return;
+            // One metadata read per drain, not one per job. The write lock is held,
+            // so references cannot change while the jobs are processed.
+            Set<Path> referenced = transaction.execute(status -> repository.findAll().stream()
+                    .map(this::pathFor).collect(java.util.stream.Collectors.toSet()));
             for (PendingFileDeletion job : jobs) {
                 try {
                     Path path = deletionPath(job.getRelativePath());
-                    boolean referenced = Boolean.TRUE.equals(transaction.execute(status -> repository.findAll().stream()
-                            .anyMatch(file -> pathFor(file).equals(path))));
-                    if (referenced) continue; // Never remove bytes belonging to committed metadata.
+                    if (referenced.contains(path)) continue; // Never remove bytes belonging to committed metadata.
                     disk.delete(path);
                     transaction.executeWithoutResult(status -> pendingDeletes.deleteById(job.getRelativePath()));
                 } catch (IOException | RuntimeException exception) {
@@ -384,6 +387,14 @@ public class ShareLinkService {
     }
     private boolean nameTaken(String filename) {
         return repository.findByFilename(filename).isPresent() || Files.exists(uploadDirectory.resolve(filename));
+    }
+    /** A file removed outside the app between checks is left out rather than failing the whole list. */
+    private Stream<FileEntry> entryIfReadable(SharedFile file) {
+        try {
+            return Stream.of(new FileEntry(file.getFilename(), file.getToken(), file.getExpiresAt(), Files.size(pathFor(file))));
+        } catch (IOException exception) {
+            return Stream.empty();
+        }
     }
     private FileReference reference(SharedFile file) { return new FileReference(file.getFilename(), pathFor(file)); }
 

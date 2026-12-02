@@ -16,7 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 
 import static com.example.quickdrop.controller.TransferResponses.*;
 
@@ -113,8 +112,6 @@ public class UploadController {
         return uploadResult;
     }
 
-
-
     private ResponseEntity<UploadResult> storeUpload(
             MultipartFile file, String expiration, boolean overwrite, boolean renameDuplicate
     ) throws IOException {
@@ -137,13 +134,6 @@ public class UploadController {
         }
     }
 
-    private FilesSnapshot createFilesSnapshot() {
-        ShareLinkService.StorageSnapshot snapshot = shareLinkService.snapshot();
-        List<FileView> files = snapshot.files().stream()
-                .map(file -> new FileView(file.filename(), file.token(), formatExpiration(file.expiresAt()), file.expiresAt(), file.sizeBytes(), DisplayFormats.size(file.sizeBytes())))
-                .toList();
-        return new FilesSnapshot(files, formatStorage(snapshot.usedBytes()));
-    }
     private Instant calculateExpiration(String expiration) {
         return switch (expiration) {
             case "1h" -> Instant.now().plus(Duration.ofHours(1));
