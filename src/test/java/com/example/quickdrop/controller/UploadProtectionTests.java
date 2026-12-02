@@ -78,6 +78,27 @@ class UploadProtectionTests {
             }));
     }
 
+    @Test void oneDeviceCanRunSeveralUploadsButNeverTakesEverySlot() throws Exception {
+        ShareLinkService storage = mock(ShareLinkService.class);
+        when(storage.storageDirectory()).thenReturn(root);
+        var roomy = new UploadProtection(links, storage, new com.example.quickdrop.config.TransferLimits(
+                DataSize.ofBytes(900), DataSize.ofBytes(1000), DataSize.ofBytes(2000),
+                DataSize.ofBytes(10_000), DataSize.ofBytes(0), 3));
+        roomy.doFilter(request("/upload", "a", 100), new MockHttpServletResponse(), (r1, s1) ->
+            roomy.doFilter(request("/upload", "a", 100), new MockHttpServletResponse(), (r2, s2) -> {
+                var third = new MockHttpServletResponse();
+                roomy.doFilter(request("/upload", "a", 100), third, (r3, s3) -> fail("one device took every slot"));
+                assertThat(third.getStatus()).isEqualTo(429);
+                var other = new MockHttpServletResponse();
+                roomy.doFilter(request("/upload", "b", 100), other, (r4, s4) -> s4.setContentType("accepted"));
+                assertThat(other.getContentType()).isEqualTo("accepted");
+            }));
+        // Every slot is released afterwards.
+        var after = new MockHttpServletResponse();
+        roomy.doFilter(request("/upload", "a", 100), after, (r5, s5) -> s5.setContentType("accepted"));
+        assertThat(after.getContentType()).isEqualTo("accepted");
+    }
+
     @Test void chunkedRequestsReserveFullSizeAndStagingCopy() throws Exception {
         guard.doFilter(request("/upload", "a", -1), new MockHttpServletResponse(), (a, b) -> {
             var denied = new MockHttpServletResponse();

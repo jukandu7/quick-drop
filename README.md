@@ -223,7 +223,7 @@ checks use the same values, and displayed limit messages update automatically:
 | `quickdrop.storage-quota` | `5GB` |
 | `quickdrop.upload.temp-budget` | `7GB` |
 | `quickdrop.upload.minimum-free-space` | `512MB` |
-| `quickdrop.upload.max-concurrent` | `2` |
+| `quickdrop.upload.max-concurrent` | `3` |
 
 Sizes use binary multiples (1 KB = 1024 bytes). Request size includes multipart
 overhead, so leave room above the file limit. The storage quota must cover at least
@@ -276,6 +276,8 @@ files. The default temporary budget is 7 GiB, with 512 MiB of free disk space re
 Admission accounts for both the multipart spool and the staging copy; chunked uploads
 reserve the maximum request size. Configure these with `quickdrop.upload.temp-budget`,
 `quickdrop.upload.minimum-free-space`, and `quickdrop.upload.max-concurrent`.
+One device can run up to one fewer upload than `max-concurrent` at a time (two by
+default), so another device always has a free slot.
 The temporary budget must cover twice `spring.servlet.multipart.max-request-size`.
 Disk checks are conservative and cannot reserve space against other applications.
 Abandoned multipart files count against the budget; if necessary, stop Quick Drop

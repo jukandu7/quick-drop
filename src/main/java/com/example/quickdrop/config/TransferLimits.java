@@ -14,7 +14,7 @@ public record TransferLimits(DataSize fileSize, DataSize requestSize, DataSize s
             @Value("${quickdrop.storage-quota:5GB}") DataSize storageQuota,
             @Value("${quickdrop.upload.temp-budget:7GB}") DataSize tempBudget,
             @Value("${quickdrop.upload.minimum-free-space:512MB}") DataSize minimumFreeSpace,
-            @Value("${quickdrop.upload.max-concurrent:2}") int maxConcurrent) {
+            @Value("${quickdrop.upload.max-concurrent:3}") int maxConcurrent) {
         if (fileSize.toBytes() <= 0 || requestSize.toBytes() < fileSize.toBytes()
                 || requestSize.toBytes() > Long.MAX_VALUE / 2 || storageQuota.toBytes() < fileSize.toBytes()
                 || tempBudget.toBytes() < 2 * requestSize.toBytes()

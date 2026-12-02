@@ -24,8 +24,11 @@ public class UploadProtection extends OncePerRequestFilter {
     private final ReceiveLinkService links;
     private final Path incoming;
     private final long requestLimit, fileLimit, budget, freeReserve;
-    private final int concurrentLimit;
-    private final Set<String> clients = new HashSet<>();
+    private final int concurrentLimit, perClientLimit;
+    // Active uploads per client address. One device can never hold every slot,
+    // so a guest can still upload while the owner is busy, and vice versa.
+    private final Map<String, Integer> clients = new HashMap<>();
+    private int active;
     private long reserved;
 
     public UploadProtection(ReceiveLinkService links, ShareLinkService storage, TransferLimits limits) throws IOException {
@@ -35,6 +38,7 @@ public class UploadProtection extends OncePerRequestFilter {
         this.budget = limits.tempBudget().toBytes();
         this.freeReserve = limits.minimumFreeSpace().toBytes();
         this.concurrentLimit = limits.maxConcurrent();
+        this.perClientLimit = Math.max(1, concurrentLimit - 1);
         incoming = Files.createDirectories(storage.storageDirectory().toAbsolutePath().resolve(".incoming"));
     }
 
@@ -80,7 +84,8 @@ public class UploadProtection extends OncePerRequestFilter {
         long reservation = 2 * (length < 0 ? requestLimit : length);
         String client = request.getRemoteAddr();
         synchronized (this) {
-            if (clients.contains(client) || clients.size() >= concurrentLimit || reservation > budget - reserved) {
+            if (clients.getOrDefault(client, 0) >= perClientLimit || active >= concurrentLimit
+                    || reservation > budget - reserved) {
                 reject(response, 429, "Uploads are busy. Please retry shortly."); return;
             }
             // Existing abandoned spool files also consume this budget until removed by the operator.
@@ -93,12 +98,16 @@ public class UploadProtection extends OncePerRequestFilter {
                     || reservation > available - freeReserve - reserved) {
                 reject(response, 507, "Insufficient temporary upload space."); return;
             }
-            clients.add(client); reserved += reservation;
+            clients.merge(client, 1, Integer::sum); active++; reserved += reservation;
         }
         try {
             chain.doFilter(request, response);
         } finally {
-            synchronized (this) { clients.remove(client); reserved -= reservation; }
+            synchronized (this) {
+                clients.computeIfPresent(client, (key, count) -> count > 1 ? count - 1 : null);
+                active--;
+                reserved -= reservation;
+            }
         }
     }
 
