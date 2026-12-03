@@ -52,3 +52,14 @@ test('rendered clips put the text in text nodes, not markup', () => {
     context.renderClips([]);
     assert.equal(list.hidden, true);
 });
+
+test('Enter sends with a mouse or trackpad, but adds a line on touch-only screens', () => {
+    const {context} = load();
+    const enter = {key: 'Enter', shiftKey: false, isComposing: false};
+    context.window = {matchMedia: query => ({matches: query === '(any-pointer: fine)'})};
+    assert.equal(context.enterSends(enter), true);
+    assert.equal(context.enterSends({...enter, shiftKey: true}), false);
+    assert.equal(context.enterSends({...enter, isComposing: true}), false);
+    context.window = {matchMedia: () => ({matches: false})};
+    assert.equal(context.enterSends(enter), false);
+});

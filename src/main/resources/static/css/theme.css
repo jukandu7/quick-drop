@@ -687,6 +687,13 @@ body.settings-page { max-width: 680px; margin: 30px auto; padding: 0 20px; }
 .accent-choice:has(input:checked) { border-color: var(--accent-strong); background: var(--accent-tint); }
 .accent-choice:has(input:focus-visible) { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
 #host-name { width: 100%; box-sizing: border-box; }
+#sign-out-others { margin-top: 14px; }
+#sign-out-others button { min-height: 0; padding: 5px 12px; font-size: 0.75rem; background: transparent; border: 1px solid #34435a; color: var(--muted); border-radius: 999px; }
+#sign-out-others button:hover { color: var(--text); border-color: var(--accent-line); }
+/* Touch-only screens: Enter adds a line and the Send button sends, so skip the keyboard tip. */
+@media not all and (any-pointer: fine) {
+    .hint-keyboard { display: none; }
+}
 @media (max-width: 760px) {
     .brand-host { max-width: 40vw; }
 }

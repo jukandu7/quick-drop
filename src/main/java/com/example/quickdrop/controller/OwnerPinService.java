@@ -37,6 +37,8 @@ public class OwnerPinService {
 
     private byte[] salt;
     private byte[] pinHash;
+    // Bumped by "Sign out other devices". Sessions never outlive a restart, so memory is enough.
+    private long signOutGeneration;
 
     public OwnerPinService() {
         this(Path.of("data", "owner-auth.properties"));
@@ -96,7 +98,18 @@ public class OwnerPinService {
             return "";
         }
 
-        return Base64.getEncoder().encodeToString(pinHash);
+        // Sessions hold this marker, so derive it from the hash instead of storing the hash itself.
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(pinHash);
+            return Base64.getUrlEncoder().withoutPadding().encodeToString(digest) + "." + signOutGeneration;
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("SHA-256 is unavailable", exception);
+        }
+    }
+
+    /** Ends every remote session and the current pairing code without changing the PIN. */
+    public synchronized void signOutEverywhere() {
+        signOutGeneration++;
     }
 
     public synchronized boolean matches(String candidatePin) {

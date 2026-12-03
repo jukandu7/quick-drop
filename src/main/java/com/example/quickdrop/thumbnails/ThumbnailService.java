@@ -66,12 +66,16 @@ public class ThumbnailService {
 
     /** A JPEG preview, or empty when the file is not a readable image of a reasonable size. */
     public Optional<byte[]> thumbnail(String token) throws InterruptedException {
+        // Look the file up first: a deleted file must not keep serving its preview from the cache.
+        var file = storage.findFile(token).filter(reference -> supports(reference.filename()));
+        if (file.isEmpty()) {
+            synchronized (cache) { cache.remove(token); }
+            return Optional.empty();
+        }
         synchronized (cache) {
             byte[] cached = cache.get(token);
             if (cached != null) return Optional.of(cached);
         }
-        var file = storage.findFile(token).filter(reference -> supports(reference.filename()));
-        if (file.isEmpty()) return Optional.empty();
         if (!decoding.tryAcquire(10, TimeUnit.SECONDS)) return Optional.empty();
         try {
             Optional<byte[]> preview = render(file.get().path());

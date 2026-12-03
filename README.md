@@ -50,7 +50,7 @@ References: [jpackage](https://docs.oracle.com/en/java/javase/26/docs/specs/man/
 
 - **Send and receive:** drag and drop files, track upload progress, and retry failed uploads.
 - **Download together:** select multiple files to download as a ZIP.
-- **Connect your devices:** unlock the dashboard with an owner PIN of 4 to 12 digits.
+- **Connect your devices:** unlock the dashboard with an owner PIN of 4 to 12 digits, or scan the QR code on the host computer to sign in a phone without typing it. If a phone is lost or borrowed, choose **Sign out other devices** on the host computer to end every remote session without changing the PIN.
 - **Use it like an app:** add Quick Drop to your phone's home screen for its own icon. On iPhone it opens full screen; full installation on Android needs the HTTPS mode, because browsers only install apps from secure connections.
 - **Make it yours:** name the computer and pick an accent colour under Appearance. The name shows in the header, the browser tab, and on pairing and upload pages, so you can tell computers apart.
 - **Share selected files:** generate download links and QR codes.

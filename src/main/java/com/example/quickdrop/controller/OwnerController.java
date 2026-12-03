@@ -206,6 +206,22 @@ public class OwnerController {
         return "redirect:/";
     }
 
+    @PostMapping("/sign-out-others")
+    public String signOutOtherDevices(
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes
+    ) {
+        // The host computer never signs in, so this signs out every phone, tablet, and other computer.
+        if (!ownerAccessService.isLocalRequest(request)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Sign out other devices from the host computer.");
+        }
+        ownerPinService.signOutEverywhere();
+        redirectAttributes.addFlashAttribute("pinNotice",
+                "Other devices are signed out. They need the owner PIN or a new QR scan to get back in.");
+        return "redirect:/";
+    }
+
     @PostMapping("/logout")
     public String logout(HttpServletRequest request) {
         ownerAccessService.signOut(request);

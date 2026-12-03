@@ -101,7 +101,7 @@
               aria-describedby="text-hint"></textarea>
     <button id="text-send" type="submit">Send</button>
 </form>
-<small id="text-hint" class="field-hint">Enter sends · Shift+Enter adds a new line · Keeps your last 30</small>
+<small id="text-hint" class="field-hint"><span class="hint-keyboard">Enter sends · Shift+Enter adds a new line · </span>Keeps your last 30</small>
 <p id="text-status" role="status" aria-live="polite"></p>
 <ul id="text-list" aria-label="Recently sent text" hidden></ul>
 </section>
@@ -214,6 +214,10 @@
     </div>
     <p id="quick-connect-address">Checking the network address…</p>
     <p id="quick-connect-note" class="quick-connect-note">Same Wi-Fi as this computer · PIN required</p>
+    <form id="sign-out-others" action="/owner/sign-out-others" method="post">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <button type="submit">Sign out other devices</button>
+    </form>
 </section>
 <button id="connect-device-toggle" type="button" aria-expanded="false" aria-controls="connect-device" aria-describedby="device-access-help">Connect your own device</button>
 <p id="device-access-help" class="access-help">Full access with your owner PIN: add, view, download, share, and delete files.</p>

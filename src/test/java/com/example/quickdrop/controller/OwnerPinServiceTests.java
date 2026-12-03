@@ -91,6 +91,35 @@ class OwnerPinServiceTests {
     }
 
     @Test
+    void signingOutEverywhereEndsRemoteSessionsButKeepsThePin() throws Exception {
+        pinService.save("0123");
+        OwnerAccessService accessService = new OwnerAccessService(pinService);
+        MockHttpServletRequest remoteRequest = remoteRequest();
+        accessService.authenticate(remoteRequest);
+        String before = pinService.authenticationVersion();
+
+        pinService.signOutEverywhere();
+
+        assertThat(accessService.isRemoteAuthenticated(remoteRequest)).isFalse();
+        assertThat(pinService.authenticationVersion()).isNotEqualTo(before);
+        assertThat(pinService.matches("0123")).isTrue();
+        accessService.authenticate(remoteRequest);
+        assertThat(accessService.isRemoteAuthenticated(remoteRequest)).isTrue();
+    }
+
+    @Test
+    void sessionsNeverHoldThePinHash() throws Exception {
+        pinService.save("0123");
+        java.util.Properties saved = new java.util.Properties();
+        try (var input = Files.newInputStream(pinFile)) {
+            saved.load(input);
+        }
+        String storedHash = saved.getProperty("hash");
+        assertThat(storedHash).isNotBlank();
+        assertThat(pinService.authenticationVersion()).doesNotContain(storedHash);
+    }
+
+    @Test
     void invalidPinDoesNotMutateExistingConfiguration() throws Exception {
         pinService.save("0123");
         byte[] originalFile = Files.readAllBytes(pinFile);

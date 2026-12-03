@@ -127,11 +127,18 @@
         }
     }
 
+    // With a mouse or trackpad, Enter sends and Shift+Enter adds a line. Phone keyboards
+    // have no Shift key, so on touch-only screens Enter adds a line and the Send button sends.
+    function enterSends(event) {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return false;
+        const media = typeof window !== "undefined" && window.matchMedia;
+        return !media || window.matchMedia("(any-pointer: fine)").matches;
+    }
+
     if (textForm) {
         textForm.addEventListener("submit", sendClip);
-        // Enter sends; Shift+Enter adds a new line.
         textInput.addEventListener("keydown", event => {
-            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+            if (enterSends(event)) {
                 event.preventDefault();
                 textForm.requestSubmit();
             }

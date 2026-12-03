@@ -63,6 +63,19 @@ class ThumbnailServiceTests {
     }
 
     @Test
+    void aDeletedImageStopsServingItsCachedPreview() throws Exception {
+        BufferedImage photo = new BufferedImage(40, 30, BufferedImage.TYPE_INT_RGB);
+        Path path = folder.resolve("gone.png");
+        ImageIO.write(photo, "png", path.toFile());
+        stored("gone", "gone.png", path);
+        assertThat(thumbnails.thumbnail("gone")).isPresent();
+
+        when(storage.findFile("gone")).thenReturn(Optional.empty());
+
+        assertThat(thumbnails.thumbnail("gone")).isEmpty();
+    }
+
+    @Test
     void typeLabelsAreShortExtensions() {
         assertThat(ThumbnailService.typeLabel("Trip.MP4")).isEqualTo("MP4");
         assertThat(ThumbnailService.typeLabel("README")).isEqualTo("FILE");
