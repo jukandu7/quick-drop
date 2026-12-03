@@ -41,6 +41,10 @@ public class ShareLinkService {
     // Acquired before starting the transaction and released only after commit/rollback.
     private final ReentrantReadWriteLock access = new ReentrantReadWriteLock(true);
     private final ReentrantReadWriteLock.WriteLock lifecycle = access.writeLock();
+    // Disk usage for reads, so listing files and checking status do not walk the
+    // upload folder each time. Only readers fill it (writers are excluded then),
+    // and every write clears it. -1 means "measure again".
+    private volatile long cachedUsedBytes = -1;
     private final ThreadLocal<Boolean> notificationPending = new ThreadLocal<>();
     private final Set<Path> activeStages = new HashSet<>();
     private final Path uploadDirectory;
@@ -86,6 +90,7 @@ public class ShareLinkService {
         boolean outermost = access.getWriteHoldCount() == 1;
         boolean notify = outermost && Boolean.TRUE.equals(notificationPending.get());
         if (outermost) notificationPending.remove();
+        cachedUsedBytes = -1;
         lifecycle.unlock();
         if (notify) {
             try { events.filesChangedAfterCommit(); }
@@ -363,6 +368,18 @@ public class ShareLinkService {
         catch (IOException exception) { throw new UncheckedIOException(exception); }
     }
     private long usedBytes() {
+        // Inside a write, files may have just changed, so always measure.
+        boolean reading = !lifecycle.isHeldByCurrentThread();
+        if (reading) {
+            long cached = cachedUsedBytes;
+            if (cached >= 0) return cached;
+        }
+        long measured = measureUsedBytes();
+        if (reading) cachedUsedBytes = measured;
+        return measured;
+    }
+
+    private long measureUsedBytes() {
         if (!Files.exists(uploadDirectory)) return 0;
         try (Stream<Path> paths = Files.walk(uploadDirectory, 2)) {
             return paths.filter(this::regular).filter(path -> !path.startsWith(uploadDirectory.resolve(".staging")))

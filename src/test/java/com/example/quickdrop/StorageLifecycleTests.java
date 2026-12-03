@@ -46,6 +46,22 @@ class StorageLifecycleTests {
         pending.deleteAll();
         files.deleteAll();
         ReflectionTestUtils.setField(shares, "uploadDirectory", uploads);
+        // Each test swaps the folder, so drop any usage measured for the last one.
+        ReflectionTestUtils.setField(shares, "cachedUsedBytes", -1L);
+    }
+
+    @Test
+    void storageUsageIsCachedForReadsAndRemeasuredAfterEveryWrite() throws Exception {
+        upload("a.txt", "four", false);
+        assertThat(shares.usedStorage()).isEqualTo(4);
+
+        // A change made outside the app is not seen until the next write...
+        Files.write(uploads.resolve("external.bin"), new byte[10]);
+        assertThat(shares.usedStorage()).isEqualTo(4);
+
+        // ...such as another upload, or the recovery job that runs every minute.
+        upload("b.txt", "abc", false);
+        assertThat(shares.usedStorage()).isEqualTo(17);
     }
 
     private ShareLinkService.StoredUpload upload(String name, String text, boolean overwrite) throws Exception {
