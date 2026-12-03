@@ -420,6 +420,24 @@ body.dashboard-page { margin: 0; background: #10141b; }
     .transfer-workspace { padding: 18px; }
     .dashboard-footer { flex-wrap: wrap; }
 }
+/* Phones: keep the header to one row and pull the upload box onto the first screen. */
+@media (max-width: 760px) {
+    .dashboard-header { flex-wrap: nowrap; gap: 12px; padding: 12px 0; }
+    .dashboard-nav { flex-wrap: nowrap; gap: 14px; font-size: 0.8rem; }
+    .nav-long { display: none; }
+    .brand, .dashboard-nav a, .dashboard-nav button { white-space: nowrap; }
+    .dashboard-nav button { padding: 8px 12px; }
+    .brand { font-size: 1.05rem; gap: 10px; }
+    .brand-mark { width: 30px; height: 30px; font-size: 1.3rem; border-radius: 9px; }
+    .dashboard-page .transport-notice { margin-top: 12px; }
+    .dashboard-intro { margin: 18px 0 16px; }
+    .dashboard-intro .eyebrow { display: none; }
+    .dashboard-intro h1 { font-size: 1.6rem; }
+    .intro-description { font-size: 0.875rem; margin-top: 6px; }
+    .connection-summary { margin-top: 10px; }
+    .transfer-workspace { padding: 16px; border-radius: 14px; }
+    .dashboard-page #drop-zone { padding: 20px 14px; margin: 14px 0; }
+}
 @media (prefers-reduced-motion: reduce) {
     .dashboard-page button, #copy-notification { transition: none; }
 }

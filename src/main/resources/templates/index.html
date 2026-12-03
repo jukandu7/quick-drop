@@ -15,10 +15,10 @@
     <a class="brand" href="/" aria-label="Quick Drop home"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop</a>
     <nav class="dashboard-nav" aria-label="Settings">
         <a th:if="${localOwner}" href="/owner/setup">Owner PIN</a>
-        <a href="/owner/network" target="_blank" rel="noopener">Network settings ↗</a>
+        <a href="/owner/network" target="_blank" rel="noopener">Network<span class="nav-long"> settings</span> ↗</a>
         <form th:if="${remoteOwnerSession}" action="/owner/logout" method="post">
             <input type="hidden" name="_csrf" th:value="${csrfToken}">
-            <button type="submit">Lock dashboard</button>
+            <button type="submit" aria-label="Lock dashboard">Lock<span class="nav-long"> dashboard</span></button>
         </form>
     </nav>
 </header>
