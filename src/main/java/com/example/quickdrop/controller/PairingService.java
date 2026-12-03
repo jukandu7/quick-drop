@@ -1,5 +1,6 @@
 package com.example.quickdrop.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -32,6 +33,8 @@ public class PairingService {
     private String pinVersion;
     private Instant expiresAt;
 
+    // Spring needs to be told which constructor to use when a class has more than one.
+    @Autowired
     public PairingService(OwnerPinService pins) {
         this(pins, Clock.systemUTC());
     }

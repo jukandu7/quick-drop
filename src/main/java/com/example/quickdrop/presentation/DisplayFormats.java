@@ -14,6 +14,13 @@ public final class DisplayFormats {
 
     private DisplayFormats() { }
 
+    private static final DateTimeFormatter SENT = DateTimeFormatter
+            .ofPattern("MMM d 'at' h:mm a", Locale.ENGLISH).withZone(ZoneId.systemDefault());
+
+    public static String sent(Instant sentAt) {
+        return sentAt == null ? "" : "Sent " + SENT.format(sentAt);
+    }
+
     public static String uploaded(Instant uploadedAt) {
         return uploadedAt == null ? "" : "Uploaded " + UPLOADED.format(uploadedAt);
     }

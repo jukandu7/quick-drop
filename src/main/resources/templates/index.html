@@ -90,6 +90,20 @@
 </p>
 </div>
 
+<section id="text-panel" aria-labelledby="text-heading">
+<h2 id="text-heading">Send text</h2>
+<p class="section-description">Paste a link, note, or code here to open it on your other devices.</p>
+<form id="text-form">
+    <label for="text-input" class="text-input-label">Text to send</label>
+    <textarea id="text-input" rows="2" maxlength="10000" placeholder="Paste a link or type a note"
+              aria-describedby="text-hint"></textarea>
+    <button id="text-send" type="submit">Send</button>
+</form>
+<small id="text-hint" class="field-hint">Enter sends · Shift+Enter adds a new line · Keeps your last 30</small>
+<p id="text-status" role="status" aria-live="polite"></p>
+<ul id="text-list" aria-label="Recently sent text" hidden></ul>
+</section>
+
 <section id="your-files-panel" aria-labelledby="your-files-heading">
 <h2 id="your-files-heading" tabindex="-1">Your files</h2>
 <div class="storage-meter">
@@ -263,6 +277,7 @@
 <script src="/js/dashboard-network.js"></script>
 <script src="/js/dashboard-uploads.js"></script>
 <script src="/js/dashboard-files.js"></script>
+<script src="/js/dashboard-text.js"></script>
 <script src="/js/dashboard.js"></script>
 </body>
 </html>

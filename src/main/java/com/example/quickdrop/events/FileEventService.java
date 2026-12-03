@@ -58,6 +58,20 @@ public class FileEventService {
         broadcastFilesChanged();
     }
 
+    /** Tells owner devices to reload sent text once the change is saved. */
+    public void clipsChangedAfterCommit() {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    broadcast("clips-changed", "refresh");
+                }
+            });
+            return;
+        }
+        broadcast("clips-changed", "refresh");
+    }
+
     public void fileReceived(String filename) {
         broadcast("file-received", filename);
     }

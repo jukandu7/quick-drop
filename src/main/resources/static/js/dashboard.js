@@ -96,12 +96,14 @@
         fileEvents = new EventSource("/events/files");
         fileEvents.addEventListener("connected", () => {
             scheduleAvailableFilesSync();
+            loadClips();
             connection.refresh();
         });
         fileEvents.addEventListener(
                 "files-changed",
                 scheduleAvailableFilesSync
         );
+        fileEvents.addEventListener("clips-changed", loadClips);
         fileEvents.addEventListener(
                 "file-received",
                 event => queueReceivedFileNotification(event.data)
@@ -112,6 +114,7 @@
         );
     }
 
+    loadClips();
     window.setInterval(scheduleAvailableFilesSync, 30000);
     // Keeps the host's pairing QR code fresh, and replaces it right after a phone uses it.
     if (document.getElementById("quick-connect-qr")) {
