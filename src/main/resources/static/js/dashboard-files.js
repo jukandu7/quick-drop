@@ -96,6 +96,12 @@
                 const difference = expiry(a) - expiry(b);
                 if (difference && !Number.isNaN(difference)) return difference;
             }
+            if (fileSort.value === "uploaded" || fileSort.value === "uploaded-desc") {
+                // Files without a known date sort as the oldest.
+                const uploaded = choice => Date.parse(choice.closest("li").dataset.uploadedAt) || 0;
+                const difference = uploaded(a) - uploaded(b);
+                if (difference) return fileSort.value === "uploaded-desc" ? -difference : difference;
+            }
             const order = a.dataset.filename.localeCompare(b.dataset.filename, undefined, {numeric: true, sensitivity: "base"});
             return fileSort.value === "name-desc" ? -order : order;
         });
@@ -375,7 +381,8 @@
                         file.filename,
                         "/share/" + file.shareToken,
                         file.shareToken,
-                        file.expirationLabel, file.sizeLabel, file.expiresAt
+                        file.expirationLabel, file.sizeLabel, file.expiresAt,
+                        file.uploadedAt, file.uploadedLabel
                 );
             });
 
@@ -407,7 +414,9 @@
             shareToken,
             expirationLabel,
             sizeLabel,
-            expiresAt
+            expiresAt,
+            uploadedAt,
+            uploadedLabel
     ) {
         const existingLink = findFileLink(filename);
 
@@ -423,6 +432,8 @@
             existingItem.dataset.shareToken = shareToken;
             if (expiresAt !== undefined) existingItem.dataset.expiresAt = expiresAt || "";
             if (sizeLabel !== undefined) existingItem.querySelector(".file-size").textContent = sizeLabel;
+            if (uploadedAt !== undefined) existingItem.dataset.uploadedAt = uploadedAt || "";
+            if (uploadedLabel !== undefined) existingItem.querySelector(".uploaded").textContent = uploadedLabel;
             existingLink.href = "/download?filename="
                     + encodeURIComponent(filename);
 
@@ -446,6 +457,11 @@
         sizeText.className = "file-size";
         sizeText.textContent = sizeLabel || "Checking size…";
         listItem.dataset.expiresAt = expiresAt || "";
+        // A fresh upload has no server timestamp yet; the next sync fills it in.
+        listItem.dataset.uploadedAt = uploadedAt || new Date().toISOString();
+        const uploadedText = document.createElement("small");
+        uploadedText.className = "uploaded";
+        uploadedText.textContent = uploadedLabel || "Uploaded just now";
 
         listItem.dataset.shareToken = shareToken;
         checkbox.type = "checkbox";
@@ -463,6 +479,7 @@
 
         details.appendChild(link);
         details.appendChild(sizeText);
+        details.appendChild(uploadedText);
         details.appendChild(relativeText);
         details.appendChild(expirationText);
         listItem.appendChild(checkbox);

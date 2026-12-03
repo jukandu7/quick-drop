@@ -156,6 +156,7 @@ public class ShareLinkService {
                         if (old != null) removeMetadata(old);
                         SharedFile next = new SharedFile(UUID.randomUUID().toString(), name, expiresAt);
                         next.setStorageKey(key);
+                        next.setUploadedAt(Instant.now());
                         repository.saveAndFlush(next);
                         return new StoredUpload(name, next.getToken(), expiresAt, projected);
                     });
@@ -201,6 +202,8 @@ public class ShareLinkService {
                 repository.findById(token).filter(this::available).ifPresent(previous -> {
                     SharedFile next = new SharedFile(UUID.randomUUID().toString(), previous.getFilename(), previous.getExpiresAt());
                     next.setStorageKey(previous.getStorageKey());
+                    // New links, same file: it keeps its original upload date.
+                    next.setUploadedAt(previous.getUploadedAt());
                     revokeBundles(List.of(token));
                     repository.delete(previous);
                     repository.flush();
@@ -410,7 +413,11 @@ public class ShareLinkService {
     /** A file removed outside the app between checks is left out rather than failing the whole list. */
     private Stream<FileEntry> entryIfReadable(SharedFile file) {
         try {
-            return Stream.of(new FileEntry(file.getFilename(), file.getToken(), file.getExpiresAt(), Files.size(pathFor(file))));
+            Path path = pathFor(file);
+            Instant uploadedAt = file.getUploadedAt() != null ? file.getUploadedAt()
+                    : Files.getLastModifiedTime(path).toInstant();
+            return Stream.of(new FileEntry(file.getFilename(), file.getToken(), file.getExpiresAt(),
+                    Files.size(path), uploadedAt));
         } catch (IOException exception) {
             return Stream.empty();
         }
@@ -418,7 +425,7 @@ public class ShareLinkService {
     private FileReference reference(SharedFile file) { return new FileReference(file.getFilename(), pathFor(file)); }
 
     public record FileReference(String filename, Path path) { }
-    public record FileEntry(String filename, String token, Instant expiresAt, long sizeBytes) { }
+    public record FileEntry(String filename, String token, Instant expiresAt, long sizeBytes, Instant uploadedAt) { }
     public record StorageSnapshot(List<FileEntry> files, long usedBytes) { }
     public record StoredUpload(String filename, String token, Instant expiresAt, long usedBytes) { }
     public record BundleDetails(String token, int fileCount) { }

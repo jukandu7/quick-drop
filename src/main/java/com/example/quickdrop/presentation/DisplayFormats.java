@@ -9,7 +9,14 @@ public final class DisplayFormats {
     private static final DateTimeFormatter EXPIRATION = DateTimeFormatter
             .ofPattern("MMM d, yyyy 'at' h:mm:ss a z (XXX)", Locale.ENGLISH).withZone(ZoneId.systemDefault());
 
+    private static final DateTimeFormatter UPLOADED = DateTimeFormatter
+            .ofPattern("MMM d, yyyy 'at' h:mm a", Locale.ENGLISH).withZone(ZoneId.systemDefault());
+
     private DisplayFormats() { }
+
+    public static String uploaded(Instant uploadedAt) {
+        return uploadedAt == null ? "" : "Uploaded " + UPLOADED.format(uploadedAt);
+    }
 
     public static String expiration(Instant expiresAt) {
         return expiresAt == null ? "Never expires" : "Expires " + EXPIRATION.format(expiresAt);

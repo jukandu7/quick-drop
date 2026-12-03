@@ -82,7 +82,9 @@ public final class TransferResponses {
             String expirationLabel,
             java.time.Instant expiresAt,
             long sizeBytes,
-            String sizeLabel
+            String sizeLabel,
+            java.time.Instant uploadedAt,
+            String uploadedLabel
     ) {
     }
 

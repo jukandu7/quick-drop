@@ -96,7 +96,7 @@
 
 <div class="file-browser-tools">
     <div><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="Search filenames" aria-controls="files-list" aria-describedby="filter-help"></div>
-    <div><label for="file-sort">Sort by</label><select id="file-sort" aria-controls="files-list"><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option><option value="expiration">Expiring soonest</option></select></div>
+    <div><label for="file-sort">Sort by</label><select id="file-sort" aria-controls="files-list"><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option><option value="uploaded-desc">Newest first</option><option value="uploaded">Oldest first</option><option value="expiration">Expiring soonest</option></select></div>
 </div>
 <p id="filter-help">Filtering clears selections outside the results.</p>
 <p id="file-results" role="status"></p>
@@ -143,7 +143,7 @@
 
 <ul id="files-list" aria-label="Available files">
     <li th:each="file : ${files}"
-        th:attr="data-share-token=${file.shareToken},data-expires-at=${file.expiresAt}">
+        th:attr="data-share-token=${file.shareToken},data-expires-at=${file.expiresAt},data-uploaded-at=${file.uploadedAt}">
         <input type="checkbox"
                class="file-choice"
                th:value="${file.shareToken}"
@@ -154,6 +154,7 @@
                th:text="${file.filename}">
             </a>
             <small class="file-size" th:text="${file.sizeLabel}"></small>
+            <small class="uploaded" th:text="${file.uploadedLabel}"></small>
             <small class="expiration-relative"></small>
             <small class="expiration" th:text="${file.expirationLabel}"></small>
         </span>

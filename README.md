@@ -103,7 +103,7 @@ The default run configuration uses **unencrypted HTTP** for trusted local networ
 1. On the host computer, visit [Owner PIN setup](http://localhost:8080/owner/setup) and choose a PIN of 4 to 12 digits (6 or more is recommended). Access through localhost already has owner permissions.
 2. On another device on the same network, choose **Connect your own device** on the dashboard, then open the displayed address on the other device or scan the optional QR code.
 3. Enter the owner PIN to open the dashboard. Owner access includes uploading, viewing, downloading, sharing, and deleting files.
-4. Choose or drop files in **Add files** to upload automatically. Browse, download, or manage them in **Your files** directly below.
+4. Choose or drop files in **Add files** to upload automatically. Browse, download, or manage them in **Your files** directly below. Each file shows its size and upload date, and you can search by name or sort by name, newest or oldest upload, or expiration.
 
 For someone who only needs to send files, expand **Let someone send files (optional)** and create a guest upload link. It can last 15 minutes, one hour, or 24 hours, and you can stop guest uploads early. Guests using this link cannot browse or download your stored files.
 

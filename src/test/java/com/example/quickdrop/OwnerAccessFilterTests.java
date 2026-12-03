@@ -39,7 +39,8 @@ class OwnerAccessFilterTests {
 
         assertThatThrownBy(() -> pinService.validate("123"))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> pinService.validate("12345"))
+        // PINs may be 4 to 12 digits, so 13 is the shortest too-long PIN.
+        assertThatThrownBy(() -> pinService.validate("1234567890123"))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> pinService.validate("12a4"))
                 .isInstanceOf(IllegalArgumentException.class);

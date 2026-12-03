@@ -20,6 +20,9 @@ public class SharedFile {
     private Instant expiresAt;
     // Null identifies files stored by older versions directly under uploads/.
     private String storageKey;
+    // Null for files uploaded before this was recorded; listings fall back to
+    // the stored file's modification time.
+    private Instant uploadedAt;
 
     protected SharedFile() {
     }
@@ -41,6 +44,10 @@ public class SharedFile {
     public String getStorageKey() { return storageKey; }
 
     public void setStorageKey(String storageKey) { this.storageKey = storageKey; }
+
+    public Instant getUploadedAt() { return uploadedAt; }
+
+    public void setUploadedAt(Instant uploadedAt) { this.uploadedAt = uploadedAt; }
 
     public Instant getExpiresAt() {
         return expiresAt;

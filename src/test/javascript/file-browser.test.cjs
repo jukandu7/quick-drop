@@ -60,3 +60,13 @@ test('a changed sort restores focus to the same file control', () => {
     apply();
     assert.equal(document.activeElement, focused);
 });
+
+test('sort by upload date puts newest or oldest first, with undated files counted as oldest', () => {
+    const {context, rows, apply} = browser([['b', ''], ['a', ''], ['c', ''], ['old', '']]);
+    const dates = {a: '2026-12-01T10:00:00Z', b: '2026-12-03T10:00:00Z', c: '2026-12-02T10:00:00Z', old: ''};
+    rows.forEach(row => { row.dataset.uploadedAt = dates[row.choice.dataset.filename]; });
+    context.fileSort.value = 'uploaded-desc'; apply();
+    assert.deepEqual(rows.map(row => row.choice.dataset.filename), ['b', 'c', 'a', 'old']);
+    context.fileSort.value = 'uploaded'; apply();
+    assert.deepEqual(rows.map(row => row.choice.dataset.filename), ['old', 'a', 'c', 'b']);
+});

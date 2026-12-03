@@ -105,7 +105,8 @@ public class HomeController {
     private FilesSnapshot createFilesSnapshot() {
         ShareLinkService.StorageSnapshot snapshot = shareLinkService.snapshot();
         List<FileView> files = snapshot.files().stream()
-                .map(file -> new FileView(file.filename(), file.token(), DisplayFormats.expiration(file.expiresAt()), file.expiresAt(), file.sizeBytes(), DisplayFormats.size(file.sizeBytes())))
+                .map(file -> new FileView(file.filename(), file.token(), DisplayFormats.expiration(file.expiresAt()), file.expiresAt(), file.sizeBytes(), DisplayFormats.size(file.sizeBytes()),
+                        file.uploadedAt(), DisplayFormats.uploaded(file.uploadedAt())))
                 .toList();
         return new FilesSnapshot(files, DisplayFormats.storage(snapshot.usedBytes(), limits.storageQuota().toBytes()));
     }

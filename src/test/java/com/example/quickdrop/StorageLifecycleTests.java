@@ -51,6 +51,39 @@ class StorageLifecycleTests {
     }
 
     @Test
+    void uploadDateIsRecordedRefreshedOnReplaceAndKeptWhenLinksAreDisabled() throws Exception {
+        Instant before = Instant.now();
+        var first = upload("dated.txt", "one", false);
+        Instant uploaded = files.findById(first.token()).orElseThrow().getUploadedAt();
+        assertThat(uploaded).isBetween(before, Instant.now());
+        assertThat(shares.snapshot().files()).singleElement()
+                .extracting(ShareLinkService.FileEntry::uploadedAt).isEqualTo(uploaded);
+
+        var revoked = shares.revokeLinks(List.of(first.token()));
+        assertThat(revoked).containsExactly(first.token());
+        assertThat(shares.snapshot().files()).singleElement()
+                .extracting(ShareLinkService.FileEntry::uploadedAt).isEqualTo(uploaded);
+
+        Thread.sleep(5);
+        var replaced = upload("dated.txt", "two", true);
+        assertThat(files.findById(replaced.token()).orElseThrow().getUploadedAt()).isAfter(uploaded);
+    }
+
+    @Test
+    void filesFromOlderVersionsFallBackToTheirModificationTime() throws Exception {
+        var stored = upload("legacy-date.txt", "old", false);
+        jdbc.update("update shared_files set uploaded_at = null where token = ?", stored.token());
+        Instant onDisk = Instant.parse("2026-01-02T03:04:05Z");
+        Path path;
+        try (var paths = Files.walk(uploads)) {
+            path = paths.filter(Files::isRegularFile).findFirst().orElseThrow();
+        }
+        Files.setLastModifiedTime(path, java.nio.file.attribute.FileTime.from(onDisk));
+        assertThat(shares.snapshot().files()).singleElement()
+                .extracting(ShareLinkService.FileEntry::uploadedAt).isEqualTo(onDisk);
+    }
+
+    @Test
     void storageUsageIsCachedForReadsAndRemeasuredAfterEveryWrite() throws Exception {
         upload("a.txt", "four", false);
         assertThat(shares.usedStorage()).isEqualTo(4);
