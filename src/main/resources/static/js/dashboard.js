@@ -159,7 +159,7 @@
 
     const connectDeviceToggle = document.getElementById("connect-device-toggle");
     const connectDevicePanel = document.getElementById("connect-device");
-    connectDeviceToggle.addEventListener("click", () => {
+    connectDeviceToggle?.addEventListener("click", () => {
         const expanded = connectDeviceToggle.getAttribute("aria-expanded") !== "true";
         connectDevicePanel.hidden = !expanded;
         connectDeviceToggle.setAttribute("aria-expanded", String(expanded));
@@ -169,7 +169,8 @@
     retryFailedButton.addEventListener("click", () => startUploads([], true));
 
     startReceivingButton.addEventListener("click", startReceiving);
-    copyOwnerButton.addEventListener("click", copyOwnerLink);
+    copyOwnerButton?.addEventListener("click", copyOwnerLink);
+    document.getElementById("copy-quick-address")?.addEventListener("click", copyOwnerLink);
 
     copyReceiveButton.addEventListener("click", async () => {
         if (lastReceiveUrl && connectionState === "connected") {

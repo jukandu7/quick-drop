@@ -409,7 +409,6 @@ body.dashboard-page { margin: 0; background: #10141b; }
 #quick-connect-address { margin: 14px 0 4px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem; color: var(--text); overflow-wrap: anywhere; }
 .quick-connect-note { margin: 0; font-size: 0.75rem; color: var(--muted); }
 /* Phones are already the device being connected; skip the code there. */
-@media (max-width: 760px) { #quick-connect { display: none; } }
 .dashboard-page #connect-device { margin: 0; max-width: none; background: #171e28; border: 1px solid #303a4a; border-radius: 18px; padding: 24px; }
 #connect-device p, #connect-device ol { font-size: 0.8rem; color: var(--muted); }
 #connect-device ol { padding-left: 20px; }
@@ -688,7 +687,13 @@ body.settings-page { max-width: 680px; margin: 30px auto; padding: 0 20px; }
 .accent-choice:has(input:focus-visible) { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
 #host-name { width: 100%; box-sizing: border-box; }
 #sign-out-others { margin-top: 16px; padding-top: 16px; border-top: 1px solid #303a4a; }
-#sign-out-others p { margin: 0 0 10px; }
+#sign-out-others p { margin: 0 0 10px; font-size: 0.75rem; color: var(--muted); }
+#copy-quick-address { width: 100%; margin-top: 14px; }
+#quick-connect-more { margin-top: 14px; text-align: left; font-size: 0.8rem; color: var(--muted); }
+#quick-connect-more summary { cursor: pointer; color: var(--accent); text-align: center; }
+#quick-connect-more ol { padding-left: 20px; }
+#quick-connect-more li { margin-bottom: 8px; }
+#quick-connect-more strong { color: var(--text); font-weight: 550; }
 #sign-out-others button { min-height: 0; padding: 5px 12px; font-size: 0.75rem; background: transparent; border: 1px solid #34435a; color: var(--muted); border-radius: 999px; }
 #sign-out-others button:hover { color: var(--text); border-color: var(--accent-line); }
 /* Touch-only screens: Enter adds a line and the Send button sends, so skip the keyboard tip. */

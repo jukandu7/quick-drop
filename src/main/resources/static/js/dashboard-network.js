@@ -61,6 +61,8 @@
         quickQr.hidden = !shareable;
         if (shareable) setQrUrl(quickQr, paired ? pairingLink.url : shareBaseUrl);
         else quickQr.removeAttribute("src");
+        const copyQuick = document.getElementById("copy-quick-address");
+        if (copyQuick) copyQuick.disabled = !shareable;
         const note = document.getElementById("quick-connect-note");
         if (note) {
             const noteText = paired ? "Same Wi-Fi as this computer · No PIN needed · Code changes every 2 min"
@@ -76,23 +78,26 @@
     function updateConnectionTools() {
         const connected = connectionState === "connected";
         const shareable = connected && Boolean(shareBaseUrl);
-        ownerAddress.hidden = !shareable;
-        ownerQr.hidden = !shareable;
-        copyOwnerButton.disabled = !shareable;
-        if (shareBaseUrl) {
-            ownerAddress.href = shareBaseUrl;
-            ownerAddress.textContent = shareBaseUrl;
-            if (shareable) setQrUrl(ownerQr, shareBaseUrl);
-        } else {
-            ownerAddress.removeAttribute("href");
-            ownerAddress.textContent = "";
-            ownerQr.removeAttribute("src");
+        // The host computer has the Connect your phone card instead of this panel.
+        if (ownerAddress) {
+            ownerAddress.hidden = !shareable;
+            ownerQr.hidden = !shareable;
+            copyOwnerButton.disabled = !shareable;
+            if (shareBaseUrl) {
+                ownerAddress.href = shareBaseUrl;
+                ownerAddress.textContent = shareBaseUrl;
+                if (shareable) setQrUrl(ownerQr, shareBaseUrl);
+            } else {
+                ownerAddress.removeAttribute("href");
+                ownerAddress.textContent = "";
+                ownerQr.removeAttribute("src");
+            }
+            networkStatus.hidden = shareable;
+            networkStatus.textContent = connected
+                    ? "No local network address is available. Connect the host computer to your local network."
+                    : "The device link will update when Quick Drop reconnects.";
         }
         updateQuickConnect(connected, shareable);
-        networkStatus.hidden = shareable;
-        networkStatus.textContent = connected
-                ? "No local network address is available. Connect the host computer to your local network."
-                : "The device link will update when Quick Drop reconnects.";
 
         lastReceiveUrl = receivingActive && receivingPath && shareBaseUrl
                 ? new URL(receivingPath, shareBaseUrl + "/").href : "";

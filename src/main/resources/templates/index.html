@@ -206,15 +206,32 @@
 </section>
 </div>
 <aside class="connection-sidebar" aria-label="Connect and share">
-<!-- Shown only on the host computer: the quickest way to get a phone connected. -->
+<!-- The host computer gets one card for connecting devices. Signed-in devices get the panel below instead. -->
 <section id="quick-connect" th:if="${localOwner}" aria-labelledby="quick-connect-heading">
-    <h2 id="quick-connect-heading">Scan to connect your phone</h2>
+    <h2 id="quick-connect-heading">Connect your phone</h2>
     <div class="quick-connect-code">
         <img id="quick-connect-qr" alt="QR code that opens Quick Drop on your phone" hidden>
     </div>
     <p id="quick-connect-address">Checking the network address…</p>
     <p id="quick-connect-note" class="quick-connect-note">Same Wi-Fi as this computer · PIN required</p>
+    <button id="copy-quick-address" type="button" disabled>Copy address</button>
+    <details id="quick-connect-more">
+        <summary>Connect without the camera</summary>
+        <ol>
+            <li>Connect the device to the same local network (Wi-Fi, Ethernet, or hotspot).</li>
+            <li>Type the address above into its browser.</li>
+            <li>Enter your owner PIN. It is never part of the address or QR code.</li>
+        </ol>
+        <p class="install-tip">Tip: use your browser's <strong>Add to Home Screen</strong> to open Quick Drop like an app.</p>
+        <p>If the network changes, the address and QR code here update on their own.</p>
+    </details>
+    <form id="sign-out-others" action="/owner/sign-out-others" method="post">
+        <p>Lost a phone or lent one out? Sign out every other device. Your PIN stays the same.</p>
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <button type="submit">Sign out other devices</button>
+    </form>
 </section>
+<th:block th:unless="${localOwner}">
 <button id="connect-device-toggle" type="button" aria-expanded="false" aria-controls="connect-device" aria-describedby="device-access-help">Connect your own device</button>
 <p id="device-access-help" class="access-help">Full access with your owner PIN: add, view, download, share, and delete files.</p>
 <section id="connect-device" aria-labelledby="connect-device-heading" hidden>
@@ -237,12 +254,8 @@
     <p>
         Use this address only for your own trusted devices. Your PIN is not included in the address or QR code.
     </p>
-    <form id="sign-out-others" th:if="${localOwner}" action="/owner/sign-out-others" method="post">
-        <p>Lost a phone or lent one out? Sign out every other device. Your PIN stays the same.</p>
-        <input type="hidden" name="_csrf" th:value="${csrfToken}">
-        <button type="submit">Sign out other devices</button>
-    </form>
 </section>
+</th:block>
 
 <details id="guest-access">
     <summary><span>Let someone send you files</span><small class="access-summary">Upload only · No owner PIN needed</small></summary>
