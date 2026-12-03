@@ -392,7 +392,8 @@
                         "/share/" + file.shareToken,
                         file.shareToken,
                         file.expirationLabel, file.sizeLabel, file.expiresAt,
-                        file.uploadedAt, file.uploadedLabel
+                        file.uploadedAt, file.uploadedLabel,
+                        file.thumbnailUrl, file.typeLabel
                 );
             });
 
@@ -426,7 +427,9 @@
             sizeLabel,
             expiresAt,
             uploadedAt,
-            uploadedLabel
+            uploadedLabel,
+            thumbnailUrl,
+            typeLabel
     ) {
         const existingLink = findFileLink(filename);
 
@@ -444,6 +447,10 @@
             if (sizeLabel !== undefined) existingItem.querySelector(".file-size").textContent = sizeLabel;
             if (uploadedAt !== undefined) existingItem.dataset.uploadedAt = uploadedAt || "";
             if (uploadedLabel !== undefined) existingItem.querySelector(".uploaded").textContent = uploadedLabel;
+            const existingThumb = existingItem.querySelector(".file-thumb");
+            if (existingThumb && (thumbnailUrl !== undefined || typeLabel !== undefined)) {
+                renderFileThumb(existingThumb, thumbnailUrl, typeLabel ?? typeLabelFor(filename));
+            }
             existingLink.href = "/download?filename="
                     + encodeURIComponent(filename);
 
@@ -492,11 +499,51 @@
         details.appendChild(uploadedText);
         details.appendChild(relativeText);
         details.appendChild(expirationText);
+        const thumb = document.createElement("span");
+        thumb.className = "file-thumb";
+        thumb.setAttribute("aria-hidden", "true");
+        renderFileThumb(thumb, thumbnailUrl, typeLabel ?? typeLabelFor(filename));
         listItem.appendChild(checkbox);
+        listItem.appendChild(thumb);
         listItem.appendChild(details);
         filesList.appendChild(listItem);
 
         updateFileControls();
+    }
+
+    // Matches ThumbnailService.typeLabel for rows added before the server's next list arrives.
+    function typeLabelFor(filename) {
+        const match = /\.([^.]+)$/.exec(filename || "");
+        const extension = match ? match[1].toUpperCase() : "";
+        return extension && extension.length <= 4 ? extension : "FILE";
+    }
+
+    function renderFileThumb(thumb, thumbnailUrl, typeLabel) {
+        const source = thumbnailUrl || "";
+        const label = typeLabel || "FILE";
+        if (thumb.dataset.src === source && thumb.dataset.label === label) return;
+        thumb.dataset.src = source;
+        thumb.dataset.label = label;
+        if (source) {
+            const image = document.createElement("img");
+            image.className = "file-thumb-img";
+            image.loading = "lazy";
+            image.alt = "";
+            image.src = source;
+            thumb.replaceChildren(image);
+            thumb.classList.add("has-image");
+        } else {
+            thumb.classList.remove("has-image");
+            thumb.textContent = label;
+        }
+    }
+
+    // A preview that fails to load (unsupported or damaged image) falls back to its type label.
+    function showThumbLabel(image) {
+        const thumb = image.closest(".file-thumb");
+        if (!thumb) return;
+        thumb.classList.remove("has-image");
+        thumb.textContent = thumb.dataset.label || "FILE";
     }
 
     function describeFileSelection(choices) {

@@ -170,6 +170,11 @@
                class="file-choice"
                th:value="${file.shareToken}"
                th:attr="aria-label=|Select ${file.filename}|,data-filename=${file.filename},data-share-path=@{/share/{token}(token=${file.shareToken})}">
+        <span class="file-thumb" aria-hidden="true"
+              th:classappend="${file.thumbnailUrl != null} ? 'has-image'"
+              th:attr="data-src=${file.thumbnailUrl},data-label=${file.typeLabel}"><img
+              th:if="${file.thumbnailUrl}" class="file-thumb-img" loading="lazy" alt=""
+              th:src="${file.thumbnailUrl}"><th:block th:unless="${file.thumbnailUrl}" th:text="${file.typeLabel}"></th:block></span>
         <span class="file-details">
             <a th:href="@{/download(filename=${file.filename})}"
                th:attr="data-filename=${file.filename}"

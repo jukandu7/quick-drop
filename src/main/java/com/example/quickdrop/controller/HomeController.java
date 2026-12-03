@@ -1,6 +1,7 @@
 package com.example.quickdrop.controller;
 
 import com.example.quickdrop.events.FileEventService;
+import com.example.quickdrop.thumbnails.ThumbnailService;
 import com.example.quickdrop.config.TransferLimits;
 import com.example.quickdrop.presentation.DisplayFormats;
 import com.example.quickdrop.network.PublicUrlService;
@@ -107,7 +108,9 @@ public class HomeController {
         ShareLinkService.StorageSnapshot snapshot = shareLinkService.snapshot();
         List<FileView> files = snapshot.files().stream()
                 .map(file -> new FileView(file.filename(), file.token(), DisplayFormats.expiration(file.expiresAt()), file.expiresAt(), file.sizeBytes(), DisplayFormats.size(file.sizeBytes()),
-                        file.uploadedAt(), DisplayFormats.uploaded(file.uploadedAt())))
+                        file.uploadedAt(), DisplayFormats.uploaded(file.uploadedAt()),
+                        ThumbnailService.supports(file.filename()) ? "/files/" + file.token() + "/thumbnail" : null,
+                        ThumbnailService.typeLabel(file.filename())))
                 .toList();
         long quota = limits.storageQuota().toBytes();
         return new FilesSnapshot(files, DisplayFormats.storage(snapshot.usedBytes(), quota),

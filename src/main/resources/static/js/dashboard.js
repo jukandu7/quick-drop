@@ -115,6 +115,10 @@
     }
 
     loadClips();
+    // Image errors do not bubble, so listen during the capture phase.
+    filesList.addEventListener("error", event => {
+        if (event.target.classList?.contains("file-thumb-img")) showThumbLabel(event.target);
+    }, true);
     window.setInterval(scheduleAvailableFilesSync, 30000);
     // Keeps the host's pairing QR code fresh, and replaces it right after a phone uses it.
     if (document.getElementById("quick-connect-qr")) {

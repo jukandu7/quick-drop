@@ -87,7 +87,9 @@ public final class TransferResponses {
             long sizeBytes,
             String sizeLabel,
             java.time.Instant uploadedAt,
-            String uploadedLabel
+            String uploadedLabel,
+            String thumbnailUrl,
+            String typeLabel
     ) {
     }
 
