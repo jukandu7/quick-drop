@@ -71,12 +71,15 @@ public class FileManagementController {
             @RequestBody DeleteRequest request
     ) throws IOException {
 
+        long quota = limits.storageQuota().toBytes();
         if (request.tokens() == null || request.tokens().isEmpty()) {
+            long used = shareLinkService.usedStorage();
             return ResponseEntity.badRequest()
                     .body(new DeleteResult(
                             "Select at least one file.",
-                            DisplayFormats.storage(shareLinkService.usedStorage(), limits.storageQuota().toBytes()),
-                            List.of()
+                            DisplayFormats.storage(used, quota),
+                            List.of(),
+                            DisplayFormats.storagePercent(used, quota)
                     ));
         }
 
@@ -85,10 +88,12 @@ public class FileManagementController {
         int deletedCount = deletedTokens.size();
         String noun = deletedCount == 1 ? "file" : "files";
 
+        long used = shareLinkService.usedStorage();
         return ResponseEntity.ok(new DeleteResult(
                 deletedCount + " " + noun + " deleted.",
-                DisplayFormats.storage(shareLinkService.usedStorage(), limits.storageQuota().toBytes()),
-                deletedTokens
+                DisplayFormats.storage(used, quota),
+                deletedTokens,
+                DisplayFormats.storagePercent(used, quota)
         ));
     }
 

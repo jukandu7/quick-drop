@@ -15,12 +15,13 @@ public final class TransferResponses {
             String shareToken,
             String expirationLabel,
             String storageLabel,
-            boolean requiresOverwrite
+            boolean requiresOverwrite,
+            Integer storagePercent
     ) {
 
         public static UploadResult error(String message) {
             return new UploadResult(
-                    message, null, null, null, null, null, false
+                    message, null, null, null, null, null, false, null
             );
         }
 
@@ -32,7 +33,8 @@ public final class TransferResponses {
                     null,
                     null,
                     null,
-                    true
+                    true,
+                    null
             );
         }
     }
@@ -72,7 +74,8 @@ public final class TransferResponses {
     public record DeleteResult(
             String message,
             String storageLabel,
-            List<String> deletedTokens
+            List<String> deletedTokens,
+            Integer storagePercent
     ) {
     }
 
@@ -90,7 +93,8 @@ public final class TransferResponses {
 
     public record FilesSnapshot(
             List<FileView> files,
-            String storageLabel
+            String storageLabel,
+            int storagePercent
     ) {
     }
 }

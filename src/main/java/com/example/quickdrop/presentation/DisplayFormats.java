@@ -30,7 +30,13 @@ public final class DisplayFormats {
         return String.format(Locale.ENGLISH, value == Math.floor(value) ? "%.0f %s" : "%.2f %s", value, units[unit]);
     }
 
+    /** Whole percent of the quota in use, for the storage bar (0–100). */
+    public static int storagePercent(long used, long quota) {
+        if (quota <= 0) return 0;
+        return (int) Math.max(0, Math.min(100, Math.round(used * 100.0 / quota)));
+    }
+
     public static String storage(long used, long quota) {
-        return String.format(Locale.ENGLISH, "%.1f MB of %s used", used / (1024.0 * 1024), size(quota));
+        return size(used) + " of " + size(quota) + " used";
     }
 }

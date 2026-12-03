@@ -125,7 +125,8 @@ public class UploadController {
             ShareLinkService.StoredUpload stored = shareLinkService.storeUpload(file, expiresAt, overwrite, renameDuplicate);
             return ResponseEntity.ok(new UploadResult(stored.filename() + " uploaded successfully!",
                     stored.filename(), "/share/" + stored.token(), stored.token(),
-                    DisplayFormats.expiration(stored.expiresAt()), DisplayFormats.storage(stored.usedBytes(), limits.storageQuota().toBytes()), false));
+                    DisplayFormats.expiration(stored.expiresAt()), DisplayFormats.storage(stored.usedBytes(), limits.storageQuota().toBytes()), false,
+                    DisplayFormats.storagePercent(stored.usedBytes(), limits.storageQuota().toBytes())));
         } catch (ShareLinkService.UploadRejected rejection) {
             UploadResult result = rejection.duplicateFilename() == null
                     ? UploadResult.error(rejection.getMessage())

@@ -172,7 +172,7 @@
                     }
                     row.querySelector("progress").value = 100;
                     setRowStatus(row, "Uploaded");
-                    storageStatus.textContent = response.storageLabel;
+                    showStorage(response.storageLabel, response.storagePercent);
                     addFileToList(
                             response.filename,
                             response.sharePath,

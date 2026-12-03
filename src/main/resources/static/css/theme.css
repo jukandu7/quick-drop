@@ -403,6 +403,16 @@ body.dashboard-page { margin: 0; background: #10141b; }
 .file-details a { font-size: 0.9rem; font-weight: 550; text-decoration: none; }
 .file-details .expiration { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
 .dashboard-page #empty-message { text-align: center; padding: 45px 20px; border: 1px dashed #40516b; border-radius: 12px; font-size: 0.9rem; }
+.storage-meter { display: grid; gap: 6px; margin: 4px 0 18px; max-width: 320px; }
+.dashboard-page .storage-meter #storage-status { margin: 0; border: 0; padding: 0; color: var(--muted); }
+#storage-bar { appearance: none; -webkit-appearance: none; width: 100%; height: 6px; border: 0; border-radius: 999px; background: #263142; overflow: hidden; }
+#storage-bar::-webkit-progress-bar { background: #263142; border-radius: 999px; }
+#storage-bar::-webkit-progress-value { background: #7fb2ff; border-radius: 999px; }
+#storage-bar::-moz-progress-bar { background: #7fb2ff; border-radius: 999px; }
+#storage-bar[data-level="high"]::-webkit-progress-value { background: #f5c542; }
+#storage-bar[data-level="high"]::-moz-progress-bar { background: #f5c542; }
+#storage-bar[data-level="full"]::-webkit-progress-value { background: #f87171; }
+#storage-bar[data-level="full"]::-moz-progress-bar { background: #f87171; }
 .dashboard-footer { display: flex; justify-content: space-between; gap: 12px; padding: 30px 0; color: var(--muted); font-size: 0.75rem; }
 .dashboard-page .transport-notice { margin-top: 16px; }
 @media (max-width: 950px) {

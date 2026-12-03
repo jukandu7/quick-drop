@@ -147,6 +147,15 @@
         selectAllButton.focus();
     }
 
+    function showStorage(label, percent) {
+        storageStatus.textContent = label;
+        const bar = document.getElementById("storage-bar");
+        if (bar && Number.isFinite(percent)) {
+            bar.value = percent;
+            bar.dataset.level = percent >= 90 ? "full" : percent >= 75 ? "high" : "ok";
+        }
+    }
+
     function updateFileControls() {
         updateFileExpirationLabels();
         applyFileFilter();
@@ -157,6 +166,7 @@
         fileActions.hidden = getFileChoices().length === 0;
         selectAllButton.hidden = fileActions.hidden;
         document.getElementById("file-management").hidden = fileActions.hidden;
+        document.getElementById("file-tools").hidden = fileActions.hidden;
         emptyMessage.hidden = getFileChoices().length !== 0;
         const managementSelection = document.getElementById("management-selection");
         const managementMessage = selectedCount === 0
@@ -394,7 +404,7 @@
                 }
             });
 
-            storageStatus.textContent = snapshot.storageLabel;
+            showStorage(snapshot.storageLabel, snapshot.storagePercent);
             updateFileControls();
         } catch (error) {
             // EventSource reconnects automatically if the server restarts.
@@ -564,7 +574,7 @@
 
             result.deletedTokens.forEach(removeFileFromPage);
 
-            storageStatus.textContent = result.storageLabel;
+            showStorage(result.storageLabel, result.storagePercent);
             fileActionStatus.textContent = result.message;
             updateFileControls();
             showFileActionNotification(

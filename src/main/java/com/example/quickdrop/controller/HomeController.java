@@ -63,6 +63,7 @@ public class HomeController {
 
         model.addAttribute("files", snapshot.files());
         model.addAttribute("storageLabel", snapshot.storageLabel());
+        model.addAttribute("storagePercent", snapshot.storagePercent());
         model.addAttribute("shareBaseUrl", shareBaseUrl);
         model.addAttribute("senderUrl", senderUrl);
         model.addAttribute("receivingActive", receivingSession != null);
@@ -108,6 +109,8 @@ public class HomeController {
                 .map(file -> new FileView(file.filename(), file.token(), DisplayFormats.expiration(file.expiresAt()), file.expiresAt(), file.sizeBytes(), DisplayFormats.size(file.sizeBytes()),
                         file.uploadedAt(), DisplayFormats.uploaded(file.uploadedAt())))
                 .toList();
-        return new FilesSnapshot(files, DisplayFormats.storage(snapshot.usedBytes(), limits.storageQuota().toBytes()));
+        long quota = limits.storageQuota().toBytes();
+        return new FilesSnapshot(files, DisplayFormats.storage(snapshot.usedBytes(), quota),
+                DisplayFormats.storagePercent(snapshot.usedBytes(), quota));
     }
 }

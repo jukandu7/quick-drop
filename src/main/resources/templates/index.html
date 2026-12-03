@@ -92,8 +92,15 @@
 
 <section id="your-files-panel" aria-labelledby="your-files-heading">
 <h2 id="your-files-heading" tabindex="-1">Your files</h2>
-<p id="storage-status" th:text="${storageLabel}"></p>
+<div class="storage-meter">
+    <p id="storage-status" th:text="${storageLabel}"></p>
+    <progress id="storage-bar" max="100" th:value="${storagePercent}"
+              th:attr="data-level=${storagePercent >= 90 ? 'full' : (storagePercent >= 75 ? 'high' : 'ok')}"
+              aria-labelledby="storage-status"></progress>
+</div>
 
+<!-- Search, sort and the result count only appear once there is something to search. -->
+<div id="file-tools" th:hidden="${#lists.isEmpty(files)}">
 <div class="file-browser-tools">
     <div><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="Search filenames" aria-controls="files-list" aria-describedby="filter-help"></div>
     <div><label for="file-sort">Sort by</label><select id="file-sort" aria-controls="files-list"><option value="name">Name: A–Z</option><option value="name-desc">Name: Z–A</option><option value="uploaded-desc">Newest first</option><option value="uploaded">Oldest first</option><option value="expiration">Expiring soonest</option></select></div>
@@ -101,6 +108,7 @@
 <p id="filter-help">Filtering clears selections outside the results.</p>
 <p id="file-results" role="status"></p>
 <p id="no-matches" hidden>No matching files. <button id="clear-file-search" type="button">Clear search</button></p>
+</div>
 <button id="select-all" type="button" th:hidden="${#lists.isEmpty(files)}">Select all shown</button>
 <div id="file-actions" role="group" aria-label="Actions for selected files" th:hidden="${#lists.isEmpty(files)}">
     <div class="selection-summary">

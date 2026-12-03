@@ -54,7 +54,7 @@ class TransferLimitsTests {
         assertThatThrownBy(() -> upload(1)).isInstanceOfSatisfying(ShareLinkService.UploadRejected.class,
                 error -> { assertThat(error.status()).isEqualTo(507); assertThat(error.getMessage()).contains("2 KB"); });
         assertThat(storage.usedStorage()).isEqualTo(2048);
-        assertThat(DisplayFormats.storage(2048, limits.storageQuota().toBytes())).isEqualTo("0.0 MB of 2 KB used");
+        assertThat(DisplayFormats.storage(2048, limits.storageQuota().toBytes())).isEqualTo("2 KB of 2 KB used");
     }
 
     void upload(int bytes) throws Exception {
