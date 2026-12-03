@@ -47,7 +47,9 @@ public class ShareLinkService {
     private volatile long cachedUsedBytes = -1;
     private final ThreadLocal<Boolean> notificationPending = new ThreadLocal<>();
     private final Set<Path> activeStages = new HashSet<>();
-    private final Path uploadDirectory;
+    // Not final: storage tests point it at a temporary folder, and newer Java
+    // versions warn about (and will block) reflectively changing final fields.
+    private Path uploadDirectory;
 
     public ShareLinkService(SharedFileRepository repository, ShareBundleRepository bundleRepository,
                             PendingFileDeletionRepository pendingDeletes, StorageFileOperations disk,

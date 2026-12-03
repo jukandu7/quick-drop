@@ -18,7 +18,7 @@ public class TransferExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<UploadError> handleUploadTooLarge() {
-        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE)
                 .body(new UploadError(
                         "Upload rejected: maximum file size is " + DisplayFormats.size(limits.fileSize().toBytes())
                                 + "; maximum request size is " + DisplayFormats.size(limits.requestSize().toBytes()) + "."
