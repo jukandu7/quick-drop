@@ -75,7 +75,7 @@ public class FileManagementController {
             return ResponseEntity.badRequest()
                     .body(new DeleteResult(
                             "Select at least one file.",
-                            formatStorage(shareLinkService.usedStorage()),
+                            DisplayFormats.storage(shareLinkService.usedStorage(), limits.storageQuota().toBytes()),
                             List.of()
                     ));
         }
@@ -87,12 +87,9 @@ public class FileManagementController {
 
         return ResponseEntity.ok(new DeleteResult(
                 deletedCount + " " + noun + " deleted.",
-                formatStorage(shareLinkService.usedStorage()),
+                DisplayFormats.storage(shareLinkService.usedStorage(), limits.storageQuota().toBytes()),
                 deletedTokens
         ));
     }
 
-    private String formatStorage(long bytes) {
-        return DisplayFormats.storage(bytes, limits.storageQuota().toBytes());
-    }
 }

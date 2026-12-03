@@ -102,23 +102,6 @@ public class OwnerAccessFilter extends OncePerRequestFilter {
     }
 
     private String path(HttpServletRequest request) {
-        String servletPath = request.getServletPath();
-
-        if (servletPath != null && !servletPath.isBlank()) {
-            return stripPathParameters(servletPath);
-        }
-
-        String requestUri = request.getRequestURI();
-        String contextPath = request.getContextPath();
-
-        if (!contextPath.isEmpty() && requestUri.startsWith(contextPath)) {
-            requestUri = requestUri.substring(contextPath.length());
-        }
-
-        return stripPathParameters(requestUri);
-    }
-
-    private String stripPathParameters(String path) {
-        return path.replaceAll(";[^/]*", "");
+        return RequestPaths.of(request);
     }
 }

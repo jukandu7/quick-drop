@@ -29,7 +29,7 @@ public class CsrfProtectionFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                   FilterChain chain) throws ServletException, IOException {
         boolean safe = SAFE_METHODS.contains(request.getMethod());
-        String path = request.getRequestURI().substring(request.getContextPath().length());
+        String path = RequestPaths.of(request);
         boolean page = path.equals("/") || path.equals("/owner/login")
                 || path.equals("/owner/setup") || path.equals("/owner/network")
                 || path.matches("/receive/[^/]+") || path.equals("/send");

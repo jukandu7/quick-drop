@@ -72,3 +72,12 @@ test('all skipped is not labeled successful; successful retries replace failed r
     assert.equal(queue.children[1].open, false);
     assert.equal(queue.children[1].children[1].children.length, 1);
 });
+
+test('file sizes use one shared format on the dashboard and the guest page', () => {
+    const {UploadFeedback: ui} = fixture();
+    assert.equal(ui.fileSize(0), '0 B');
+    assert.equal(ui.fileSize(1023), '1023 B');
+    assert.equal(ui.fileSize(1536), '1.5 KB');
+    assert.equal(ui.fileSize(5 * 1024 * 1024), '5.0 MB');
+    assert.equal(ui.fileSize(3 * 1024 * 1024 * 1024), '3.0 GB');
+});

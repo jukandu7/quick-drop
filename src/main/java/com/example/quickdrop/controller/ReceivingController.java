@@ -48,7 +48,7 @@ public class ReceivingController {
         return ResponseEntity.ok(new ReceiveLinkResult(
                 "Upload link created.",
                 "/receive/" + link.token(),
-                formatExpiration(link.expiresAt())
+                DisplayFormats.expiration(link.expiresAt())
         ));
     }
 
@@ -107,7 +107,7 @@ public class ReceivingController {
         model.addAttribute("active", true);
         model.addAttribute(
                 "expirationLabel",
-                formatExpiration(link.expiresAt())
+                DisplayFormats.expiration(link.expiresAt())
         );
 
         return "receive";
@@ -148,7 +148,4 @@ public class ReceivingController {
         };
     }
 
-    private String formatExpiration(Instant expiresAt) {
-        return DisplayFormats.expiration(expiresAt);
-    }
 }

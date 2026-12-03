@@ -60,9 +60,7 @@ public class UploadProtection extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                    FilterChain chain) throws IOException, ServletException {
-        String path = request.getServletPath();
-        if (path == null || path.isEmpty()) path = request.getRequestURI().substring(request.getContextPath().length());
-        path = path.replaceAll(";[^/]*", "");
+        String path = RequestPaths.of(request);
         if (path.equals("/send/upload")) { reject(response, 410, "This sender address is inactive."); return; }
         boolean guest = path.matches("/receive/[^/]+/upload");
         boolean upload = path.equals("/upload") || guest;

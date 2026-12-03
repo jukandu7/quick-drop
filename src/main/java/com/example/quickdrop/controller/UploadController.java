@@ -125,7 +125,7 @@ public class UploadController {
             ShareLinkService.StoredUpload stored = shareLinkService.storeUpload(file, expiresAt, overwrite, renameDuplicate);
             return ResponseEntity.ok(new UploadResult(stored.filename() + " uploaded successfully!",
                     stored.filename(), "/share/" + stored.token(), stored.token(),
-                    formatExpiration(stored.expiresAt()), formatStorage(stored.usedBytes()), false));
+                    DisplayFormats.expiration(stored.expiresAt()), DisplayFormats.storage(stored.usedBytes(), limits.storageQuota().toBytes()), false));
         } catch (ShareLinkService.UploadRejected rejection) {
             UploadResult result = rejection.duplicateFilename() == null
                     ? UploadResult.error(rejection.getMessage())
@@ -144,13 +144,5 @@ public class UploadController {
                     "Unknown expiration value"
             );
         };
-    }
-
-    private String formatExpiration(Instant expiresAt) {
-        return DisplayFormats.expiration(expiresAt);
-    }
-
-    private String formatStorage(long bytes) {
-        return DisplayFormats.storage(bytes, limits.storageQuota().toBytes());
     }
 }

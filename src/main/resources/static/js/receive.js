@@ -314,7 +314,7 @@
     }
 
     function prepareUploadRow(row, file) {
-        UploadFeedback.prepare(row, file, formatFileSize(file.size));
+        UploadFeedback.prepare(row, file, UploadFeedback.fileSize(file.size));
     }
 
     function finishUploadProgress(row, batch) {
@@ -400,18 +400,3 @@
                 .textContent = message;
     }
 
-    function formatFileSize(bytes) {
-        if (bytes < 1024) {
-            return bytes + " B";
-        }
-
-        if (bytes < 1024 * 1024) {
-            return (bytes / 1024).toFixed(1) + " KB";
-        }
-
-        if (bytes < 1024 * 1024 * 1024) {
-            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-        }
-
-        return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB";
-    }

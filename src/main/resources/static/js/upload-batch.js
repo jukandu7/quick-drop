@@ -58,6 +58,13 @@ class UploadBatch {
 
 // Shared presentation for owner and guest uploads. Only a server response confirms success.
 class UploadFeedback {
+    static fileSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        return (bytes / (1024 * 1024 * 1024)).toFixed(1) + ' GB';
+    }
+
     static prepare(row, file, sizeLabel) {
         row.dataset.state = 'sending';
         row.querySelector('strong').textContent = file.name;
