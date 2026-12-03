@@ -453,6 +453,8 @@ body.dashboard-page { margin: 0; background: #10141b; }
 #storage-bar[data-level="high"]::-moz-progress-bar { background: #f5c542; }
 #storage-bar[data-level="full"]::-webkit-progress-value { background: #f87171; }
 #storage-bar[data-level="full"]::-moz-progress-bar { background: #f87171; }
+#desktop-alerts { min-height: 0; padding: 4px 10px; font-size: 0.75rem; background: transparent; border: 1px solid #34435a; color: var(--muted); border-radius: 999px; }
+.dashboard-footer { align-items: center; }
 .dashboard-footer { display: flex; justify-content: space-between; gap: 12px; padding: 30px 0; color: var(--muted); font-size: 0.75rem; }
 .dashboard-page .transport-notice { margin-top: 16px; }
 @media (max-width: 950px) {

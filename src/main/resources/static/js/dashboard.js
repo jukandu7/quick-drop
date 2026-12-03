@@ -104,6 +104,9 @@
                 scheduleAvailableFilesSync
         );
         fileEvents.addEventListener("clips-changed", loadClips);
+        fileEvents.addEventListener("device-connected", event => {
+            alertUser((event.data || "A device") + " signed in to Quick Drop.", 7000);
+        });
         fileEvents.addEventListener(
                 "file-received",
                 event => queueReceivedFileNotification(event.data)
@@ -115,6 +118,29 @@
     }
 
     loadClips();
+    // visibilitychange is fired on the document and also reaches window.
+    window.addEventListener("visibilitychange", clearUnseenAlerts);
+    window.addEventListener("focus", clearUnseenAlerts);
+
+    // Desktop notifications are opt-in; the button only appears while the choice is still open.
+    const desktopAlertsButton = document.getElementById("desktop-alerts");
+    function updateDesktopAlertsButton() {
+        const supported = "Notification" in window;
+        desktopAlertsButton.hidden = !supported || Notification.permission !== "default";
+    }
+    if (desktopAlertsButton) {
+        updateDesktopAlertsButton();
+        desktopAlertsButton.addEventListener("click", async () => {
+            try {
+                const choice = await Notification.requestPermission();
+                if (choice === "granted") showNotification("Desktop alerts are on for this browser.", 4000);
+            } catch (error) {
+                // Older browsers use a callback form; the button simply stays available.
+            }
+            updateDesktopAlertsButton();
+        });
+    }
+
     // Image errors do not bubble, so listen during the capture phase.
     filesList.addEventListener("error", event => {
         if (event.target.classList?.contains("file-thumb-img")) showThumbLabel(event.target);

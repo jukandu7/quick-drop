@@ -72,6 +72,11 @@ public class FileEventService {
         broadcast("clips-changed", "refresh");
     }
 
+    /** A remote device just signed in as the owner; the label is a rough device name. */
+    public void deviceConnected(String deviceLabel) {
+        broadcast("device-connected", deviceLabel);
+    }
+
     public void fileReceived(String filename) {
         broadcast("file-received", filename);
     }

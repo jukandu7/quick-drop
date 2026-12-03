@@ -1,5 +1,8 @@
 package com.example.quickdrop.controller;
 
+import com.example.quickdrop.events.FileEventService;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Service;
@@ -15,9 +18,16 @@ public class OwnerAccessService {
             OwnerAccessService.class.getName() + ".authenticated";
 
     private final OwnerPinService ownerPinService;
+    private FileEventService events;
 
     public OwnerAccessService(OwnerPinService ownerPinService) {
         this.ownerPinService = ownerPinService;
+    }
+
+    // Optional so tests can build this service without the live event stream.
+    @Autowired(required = false)
+    void setEvents(FileEventService events) {
+        this.events = events;
     }
 
     public boolean canAccess(HttpServletRequest request) {
@@ -81,6 +91,8 @@ public class OwnerAccessService {
                 SESSION_ATTRIBUTE,
                 ownerPinService.authenticationVersion()
         );
+        // Every sign-in (PIN or pairing) is announced to open owner dashboards.
+        if (events != null) events.deviceConnected(DeviceNames.describe(request.getHeader("User-Agent")));
     }
 
     public void signOut(HttpServletRequest request) {

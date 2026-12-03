@@ -12,6 +12,31 @@
         }, duration);
     }
 
+    // Alerts worth seeing even when this tab is in the background.
+    let unseenAlerts = 0;
+    let baseTitle = null;
+
+    function alertUser(message, duration = 6000) {
+        showNotification(message, duration);
+        if (!document.hidden) return;
+        baseTitle ??= document.title.replace(/^\(\d+\) /, "");
+        unseenAlerts++;
+        document.title = "(" + unseenAlerts + ") " + baseTitle;
+        if ("Notification" in window && Notification.permission === "granted") {
+            try {
+                new Notification("Quick Drop", {body: message, tag: "quick-drop"});
+            } catch (error) {
+                // Some browsers only allow notifications from a service worker; the title badge still shows.
+            }
+        }
+    }
+
+    function clearUnseenAlerts() {
+        if (document.hidden || unseenAlerts === 0) return;
+        unseenAlerts = 0;
+        if (baseTitle) document.title = baseTitle;
+    }
+
     function queueReceivedFileNotification(filename) {
         receivedFileNames.push(filename);
         clearTimeout(receivedNotificationTimer);
@@ -42,7 +67,7 @@
         }
 
         if (uniqueNames.length === 1) {
-            showNotification(
+            alertUser(
                     action + ' "' + uniqueNames[0] + '".',
                     duration
             );
@@ -58,7 +83,7 @@
                 ? ", and " + remainingCount + " more"
                 : "";
 
-        showNotification(
+        alertUser(
                 action + " " + uniqueNames.length + " files: "
                 + displayedNames + remainingText + ".",
                 duration
