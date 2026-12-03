@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<p th:fragment="notice" th:if="${transportSecure == false}" class="transport-notice" role="note">
-    HTTP connection: PINs and files are sent without encryption. Use HTTPS on untrusted networks.
-</p>
+<details th:fragment="notice" th:if="${transportSecure == false}" class="transport-notice">
+    <summary>Not encrypted (HTTP)</summary>
+    <p>HTTP connection: PINs and files are sent without encryption. Use HTTPS on untrusted networks.</p>
+</details>
 </body>
 </html>

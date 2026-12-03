@@ -3,10 +3,10 @@
         connectionState = state;
         const labels = {
             checking: "Checking connection...",
-            connected: "Connected to Quick Drop",
-            reconnecting: "Reconnecting to Quick Drop...",
-            unavailable: "Quick Drop server unavailable — retrying automatically.",
-            locked: "Owner dashboard locked — enter your PIN to reconnect."
+            connected: "Connected",
+            reconnecting: "Reconnecting…",
+            unavailable: "Offline — retrying",
+            locked: "Locked — enter your PIN"
         };
         connectionStatus.textContent = labels[state];
         connectionStatus.dataset.state = state;

@@ -304,14 +304,23 @@ input::placeholder, textarea::placeholder { color: #a6b4c6; }
 
 #remote-lock-notice p { margin: 0 0 0.75rem; }
 
+/* A small, expandable tag instead of a banner: visible, but not alarming on a home network. */
 .transport-notice {
-    background: #352c18;
-    border: 1px solid #8a713a;
-    border-radius: 0.5rem;
-    color: #ffe2a1;
-    padding: 0.75rem 1rem;
+    display: inline-block;
     max-width: 40rem;
+    border: 1px solid #6b5a30;
+    border-radius: 999px;
+    background: #2a2416;
+    color: #f2d58e;
+    font-size: 0.75rem;
 }
+.transport-notice summary { cursor: pointer; padding: 4px 12px; list-style: none; }
+.transport-notice summary::-webkit-details-marker { display: none; }
+.transport-notice summary::before { content: "\1F513"; margin-right: 6px; font-size: 0.7rem; }
+.transport-notice[open] { border-radius: 12px; }
+/* Collapsed, the explanation must not count toward the tag's width. */
+.transport-notice:not([open]) p { display: none; }
+.transport-notice p { margin: 0; padding: 0 12px 10px; color: #ffe2a1; line-height: 1.45; }
 
 /* Preserve the QR codes' white quiet zone for reliable scanning. */
 #owner-qr,
@@ -337,7 +346,15 @@ body.dashboard-page { margin: 0; background: #10141b; }
 .dashboard-intro h1 { font-size: clamp(1.8rem, 3.5vw, 2.7rem); letter-spacing: -0.045em; margin: 0; font-weight: 650; }
 .intro-description { color: var(--muted); margin: 12px 0 0; font-size: 0.95rem; }
 .connection-summary { max-width: 260px; font-size: 0.8rem; text-align: right; }
-#connection-status { border: 1px solid #39465a; background: #1b2431; padding: 8px 13px; border-radius: 30px; display: inline-block; margin: 0; }
+#connection-status { white-space: nowrap; border: 1px solid #39465a; background: #1b2431; padding: 6px 12px; border-radius: 30px; display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 0.8rem; }
+#connection-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8a96a8; flex: none; }
+/* When all is well the status stays quiet; problems get colour and weight. */
+#connection-status[data-state="connected"] { border-color: transparent; background: transparent; color: var(--muted); padding-right: 0; }
+#connection-status[data-state="connected"]::before { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18); }
+#connection-status[data-state="reconnecting"] { border-color: #8a713a; color: #ffe2a1; }
+#connection-status[data-state="reconnecting"]::before { background: #f5c542; }
+#connection-status[data-state="unavailable"], #connection-status[data-state="locked"] { border-color: #76514f; color: #ffd2cc; }
+#connection-status[data-state="unavailable"]::before, #connection-status[data-state="locked"]::before { background: #f87171; }
 #connection-help { color: var(--muted); }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
 .transfer-workspace { min-width: 0; background: #171e28; border: 1px solid #303a4a; border-radius: 18px; padding: 26px; }
@@ -387,7 +404,7 @@ body.dashboard-page { margin: 0; background: #10141b; }
 .file-details .expiration { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
 .dashboard-page #empty-message { text-align: center; padding: 45px 20px; border: 1px dashed #40516b; border-radius: 12px; font-size: 0.9rem; }
 .dashboard-footer { display: flex; justify-content: space-between; gap: 12px; padding: 30px 0; color: var(--muted); font-size: 0.75rem; }
-.dashboard-page .transport-notice { max-width: none; font-size: 0.8rem; margin-top: 20px; }
+.dashboard-page .transport-notice { margin-top: 16px; }
 @media (max-width: 950px) {
     .dashboard-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
     .dashboard-shell { padding: 0 24px; }
@@ -422,9 +439,9 @@ body.auth-page { max-width: 480px; margin: 40px auto; padding: 0 20px; }
 .auth-page button:hover:not(:disabled), .settings-page button:hover:not(:disabled), #receive-browse-files:hover:not(:disabled) { background: #d2e5ff; }
 .auth-page main .error, .settings-page main .error { color: #ffb6ae; background: #352126; border: 1px solid #76514f; border-radius: 9px; padding: 12px 14px; }
 .auth-page input[aria-invalid="true"] { border-color: #e08e86; }
-.auth-page .transport-notice { font-size: 0.8rem; margin-bottom: 20px; }
+.auth-page .transport-notice { margin-bottom: 20px; }
 .sender-brand { max-width: 640px; margin: 0 auto 24px; }
-.sender-page > .transport-notice { box-sizing: border-box; margin: 0 auto 20px; font-size: 0.8rem; }
+.sender-page > .transport-notice { display: block; width: fit-content; margin: 0 auto 20px; }
 .sender-shell { background: #171e28; border-color: #303a4a; border-radius: 18px; }
 .sender-shell .sender-label { font-size: 0.7rem; letter-spacing: 0.16em; margin-top: 0; }
 .sender-boundary { font-size: 0.8rem; background: #202e40; border-radius: 0 8px 8px 0; }
