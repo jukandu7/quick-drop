@@ -87,14 +87,17 @@ public class OwnerAccessFilter extends OncePerRequestFilter {
                     || path.matches("/receive/[^/]+")
                     || path.matches("/receive/[^/]+/status")
                     || path.matches("/share/[^/]+")
-                    || path.matches("/share/bundle/[^/]+");
+                    || path.matches("/share/bundle/[^/]+")
+                    || path.matches("/pair/[^/]+");
         }
         if (method.equals("POST")) {
             return path.equals("/owner/login")
                     || path.equals("/owner/setup")
                     || path.equals("/owner/logout")
                     || path.equals("/send/upload") // Retired route returns 410.
-                    || path.matches("/receive/[^/]+/upload");
+                    || path.matches("/receive/[^/]+/upload")
+                    // A valid one-time pairing code is the credential here; CSRF still applies.
+                    || path.matches("/pair/[^/]+");
         }
         // Everything else requires owner access, including future routes and
         // new HTTP methods on an otherwise public path. CSRF remains separate.

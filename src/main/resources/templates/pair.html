@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta id="csrf-token" name="csrf-token" th:content="${csrfToken}">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Connect this device — Quick Drop</title>
+    <link rel="stylesheet" href="/css/theme.css">
+</head>
+<body class="auth-page">
+<p class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop</p>
+<div th:replace="~{fragments/transport :: notice}"></div>
+<main>
+    <th:block th:if="${valid}">
+        <p class="eyebrow">PAIR THIS DEVICE</p>
+        <h1>Connect this device?</h1>
+        <p>
+            This gives this device full access to your Quick Drop files, the same as entering your owner PIN.
+            Only continue if you scanned the code on your own computer.
+        </p>
+        <form th:action="@{/pair/{token}(token=${token})}" method="post">
+            <input type="hidden" name="_csrf" th:value="${csrfToken}">
+            <button type="submit">Connect this device</button>
+        </form>
+    </th:block>
+
+    <th:block th:unless="${valid}">
+        <p class="eyebrow">PAIR THIS DEVICE</p>
+        <h1>This code has expired.</h1>
+        <p id="pair-error" class="error" role="alert">
+            Pairing codes work once and last two minutes. Scan the code on the host computer again,
+            or sign in with your owner PIN.
+        </p>
+        <p><a href="/owner/login">Sign in with your PIN</a></p>
+    </th:block>
+</main>
+</body>
+</html>

@@ -113,6 +113,11 @@
     }
 
     window.setInterval(scheduleAvailableFilesSync, 30000);
+    // Keeps the host's pairing QR code fresh, and replaces it right after a phone uses it.
+    if (document.getElementById("quick-connect-qr")) {
+        refreshPairing();
+        window.setInterval(refreshPairing, 15000);
+    }
     window.setInterval(updateFileExpirationLabels, 30000);
 
     const connectDeviceToggle = document.getElementById("connect-device-toggle");

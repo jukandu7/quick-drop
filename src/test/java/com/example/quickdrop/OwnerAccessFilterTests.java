@@ -198,7 +198,7 @@ class OwnerAccessFilterTests {
         for (String method : new String[]{"GET", "HEAD"}) {
             for (String path : new String[]{"/owner/login", "/owner/setup", "/send",
                     "/receive/token", "/receive/token/status", "/share/token", "/share/bundle/token",
-                    "/css/theme.css", "/js/upload-batch.js", "/js/live-status.js",
+                    "/pair/token", "/css/theme.css", "/js/upload-batch.js", "/js/live-status.js",
                     "/js/receive.js", "/fonts/Roboto-Variable.ttf", "/fonts/OFL.txt"}) {
                 var request = request(method, path, "192.168.1.25");
                 var chain = new MockFilterChain();
@@ -211,12 +211,21 @@ class OwnerAccessFilterTests {
     @Test
     void guestMutationsAreExplicitlyAllowed() throws Exception {
         for (String path : new String[]{"/owner/login", "/owner/setup", "/owner/logout",
-                "/send/upload", "/receive/token/upload"}) {
+                "/send/upload", "/receive/token/upload", "/pair/token"}) {
             var request = request("POST", path, "192.168.1.25");
             var chain = new MockFilterChain();
             filter.doFilter(request, new MockHttpServletResponse(), chain);
             assertThat(chain.getRequest()).as(path).isSameAs(request);
         }
+    }
+
+    @Test
+    void pairingCodesCanOnlyBeCreatedByTheOwner() throws Exception {
+        var response = new MockHttpServletResponse();
+        var chain = new MockFilterChain();
+        filter.doFilter(request("POST", "/owner/pairing", "192.168.1.25"), response, chain);
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(chain.getRequest()).isNull();
     }
 
     @Test

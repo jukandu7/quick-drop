@@ -32,7 +32,8 @@ public class CsrfProtectionFilter extends OncePerRequestFilter {
         String path = RequestPaths.of(request);
         boolean page = path.equals("/") || path.equals("/owner/login")
                 || path.equals("/owner/setup") || path.equals("/owner/network")
-                || path.matches("/receive/[^/]+") || path.equals("/send");
+                || path.matches("/receive/[^/]+") || path.equals("/send")
+                || path.matches("/pair/[^/]+");
         HttpSession session = request.getSession(false);
         String expected = session == null ? null : (String) session.getAttribute(SESSION_TOKEN);
 

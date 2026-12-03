@@ -1,5 +1,6 @@
 // Dashboard network helpers. Loaded before dashboard.js initializes page state.
     function showConnectionState(state) {
+        const becameConnected = state === "connected" && connectionState !== "connected";
         connectionState = state;
         const labels = {
             checking: "Checking connection...",
@@ -16,6 +17,7 @@
         ownerUnlock.hidden = state !== "locked";
         updateConnectionTools();
         if (state === "connected") scheduleAvailableFilesSync();
+        if (becameConnected) refreshPairing();
     }
 
     function setQrUrl(image, url) {
@@ -24,13 +26,47 @@
                 || (image.complete && image.naturalWidth === 0)) image.src = source;
     }
 
+    // One-time pairing link for the host's QR code; null falls back to the plain address (PIN needed).
+    let pairingLink = null;
+    let pairingRequest = null;
+
+    function refreshPairing() {
+        if (!document.getElementById("quick-connect-qr") || connectionState !== "connected") return null;
+        if (pairingRequest) return pairingRequest;
+        pairingRequest = (async () => {
+            try {
+                const response = await fetch("/owner/pairing", {
+                    method: "POST",
+                    cache: "no-store",
+                    headers: {"X-CSRF-Token": document.getElementById("csrf-token").content}
+                });
+                const body = response.ok ? await response.json() : null;
+                pairingLink = body?.url ? {url: body.url, expiresAt: Date.parse(body.expiresAt)} : null;
+            } catch (error) {
+                pairingLink = null;
+            } finally {
+                pairingRequest = null;
+                updateConnectionTools();
+            }
+        })();
+        return pairingRequest;
+    }
+
     function updateQuickConnect(connected, shareable) {
         const quickQr = document.getElementById("quick-connect-qr");
         const quickAddress = document.getElementById("quick-connect-address");
         if (!quickQr || !quickAddress) return;
+        const paired = shareable && pairingLink && pairingLink.expiresAt > Date.now()
+                && pairingLink.url.startsWith(shareBaseUrl + "/");
         quickQr.hidden = !shareable;
-        if (shareable) setQrUrl(quickQr, shareBaseUrl);
+        if (shareable) setQrUrl(quickQr, paired ? pairingLink.url : shareBaseUrl);
         else quickQr.removeAttribute("src");
+        const note = document.getElementById("quick-connect-note");
+        if (note) {
+            const noteText = paired ? "Same Wi-Fi as this computer · No PIN needed · Code changes every 2 min"
+                    : "Same Wi-Fi as this computer · PIN required";
+            if (note.textContent !== noteText) note.textContent = noteText;
+        }
         const message = shareable ? shareBaseUrl.replace(/^https?:\/\//, "")
                 : connected ? "No local network address — check Network settings."
                 : "Waiting for Quick Drop to reconnect…";
