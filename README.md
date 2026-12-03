@@ -52,6 +52,7 @@ References: [jpackage](https://docs.oracle.com/en/java/javase/26/docs/specs/man/
 - **Download together:** select multiple files to download as a ZIP.
 - **Connect your devices:** unlock the dashboard with an owner PIN of 4 to 12 digits.
 - **Use it like an app:** add Quick Drop to your phone's home screen for its own icon. On iPhone it opens full screen; full installation on Android needs the HTTPS mode, because browsers only install apps from secure connections.
+- **Make it yours:** name the computer and pick an accent colour under Appearance. The name shows in the header, the browser tab, and on pairing and upload pages, so you can tell computers apart.
 - **Share selected files:** generate download links and QR codes.
 - **Accept guest uploads:** create temporary upload-only links without sharing your owner PIN.
 - **Set file expiration:** choose one hour, 24 hours, seven days, or no expiration.
@@ -167,6 +168,7 @@ Settings live in [`src/main/resources/application.properties`](src/main/resource
 | Maximum multipart request size | `3073MB` |
 | Database | `data/quickdrop.mv.db` |
 | Owner PIN hash | `data/owner-auth.properties` |
+| Computer name and accent colour | `data/appearance.properties` |
 | Uploaded files | `uploads/` |
 
 Storage paths are relative to the working directory. Always launch from the repository root to use the same database and uploads. The `data/` and `uploads/` directories are ignored by Git. Stop the app before backing up these directories together.

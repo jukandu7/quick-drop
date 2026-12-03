@@ -8,8 +8,8 @@
     <title>Send files to Quick Drop</title>
     <link rel="stylesheet" href="/css/theme.css">
 </head>
-<body class="sender-page">
-<p class="brand sender-brand"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop</p>
+<body class="sender-page" th:attr="data-accent=${accent}">
+<p class="brand sender-brand"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop<span class="brand-host" th:unless="${#strings.isEmpty(hostName)}" th:text="${hostName}"></span></p>
 <div th:replace="~{fragments/transport :: notice}"></div>
 <main class="sender-shell">
 <header>

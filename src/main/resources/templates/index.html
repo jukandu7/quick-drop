@@ -5,17 +5,18 @@
     <meta id="upload-limit" th:content="${maxFileSizeBytes}" th:data-label="${maxFileSizeLabel}">
     <meta id="csrf-token" name="csrf-token" th:content="${csrfToken}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Quick Drop</title>
+    <title th:text="${#strings.isEmpty(hostName)} ? 'Quick Drop' : ${hostName} + ' · Quick Drop'">Quick Drop</title>
     <link rel="stylesheet" href="/css/theme.css">
     <th:block th:replace="~{fragments/app-head :: tags}"></th:block>
 </head>
-<body class="dashboard-page" th:attr="data-share-base-url=${shareBaseUrl}">
+<body class="dashboard-page" th:attr="data-share-base-url=${shareBaseUrl},data-accent=${accent}">
 <a class="skip-link" href="#main-content">Skip to file transfers</a>
 <div class="dashboard-shell">
 <header class="dashboard-header">
-    <a class="brand" href="/" aria-label="Quick Drop home"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop</a>
+    <a class="brand" href="/" aria-label="Quick Drop home"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop<span class="brand-host" th:unless="${#strings.isEmpty(hostName)}" th:text="${hostName}"></span></a>
     <nav class="dashboard-nav" aria-label="Settings">
         <a th:if="${localOwner}" href="/owner/setup">Owner PIN</a>
+        <a href="/owner/appearance">Appearance</a>
         <a href="/owner/network" target="_blank" rel="noopener">Network<span class="nav-long"> settings</span> ↗</a>
         <form th:if="${remoteOwnerSession}" action="/owner/logout" method="post">
             <input type="hidden" name="_csrf" th:value="${csrfToken}">

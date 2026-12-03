@@ -8,13 +8,13 @@
     <link rel="stylesheet" href="/css/theme.css">
     <th:block th:replace="~{fragments/app-head :: tags}"></th:block>
 </head>
-<body class="auth-page">
-<p class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop</p>
+<body class="auth-page" th:attr="data-accent=${accent}">
+<p class="brand"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop<span class="brand-host" th:unless="${#strings.isEmpty(hostName)}" th:text="${hostName}"></span></p>
 <div th:replace="~{fragments/transport :: notice}"></div>
 <main>
     <th:block th:if="${valid}">
         <p class="eyebrow">PAIR THIS DEVICE</p>
-        <h1>Connect this device?</h1>
+        <h1 th:text="${#strings.isEmpty(hostName)} ? 'Connect this device?' : 'Connect this device to ' + ${hostName} + '?'">Connect this device?</h1>
         <p>
             This gives this device full access to your Quick Drop files, the same as entering your owner PIN.
             Only continue if you scanned the code on your own computer.

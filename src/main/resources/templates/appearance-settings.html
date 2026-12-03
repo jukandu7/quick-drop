@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta id="csrf-token" name="csrf-token" th:content="${csrfToken}">
+    <title>Appearance — Quick Drop</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <th:block th:replace="~{fragments/app-head :: tags}"></th:block>
+</head>
+<body class="settings-page" th:attr="data-accent=${accent}">
+<header class="settings-header">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">↗</span> Quick Drop<span class="brand-host" th:unless="${#strings.isEmpty(hostName)}" th:text="${hostName}"></span></a>
+    <a href="/">← Dashboard</a>
+</header>
+<main>
+    <p class="eyebrow">MAKE IT YOURS</p>
+    <h1>Appearance</h1>
+    <p>Name this computer and pick a colour, so you can tell your Quick Drop apart at a glance.</p>
+    <p class="settings-notice" th:if="${notice}" th:text="${notice}" role="status"></p>
+    <p class="error" th:if="${error}" th:text="${error}" role="alert"></p>
+    <form action="/owner/appearance" method="post">
+        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+        <label for="host-name">Computer name</label>
+        <input id="host-name" name="name" type="text" autocomplete="off" placeholder="James's laptop"
+               th:value="${nameInput ?: hostName}" th:attr="maxlength=${maxNameLength}"
+               aria-describedby="host-name-help">
+        <small id="host-name-help" class="field-hint">
+            Shown in the header, the browser tab, and on pairing and upload pages, so guests see it too.
+            Leave it blank to show only Quick Drop.
+        </small>
+        <fieldset class="accent-options">
+            <legend>Accent colour</legend>
+            <label class="accent-choice" th:each="choice : ${accents}" th:attr="data-accent=${choice.key}">
+                <input type="radio" name="accent" th:value="${choice.key}" th:checked="${choice.key == accent}">
+                <span class="accent-swatch" aria-hidden="true"></span>
+                <span th:text="${choice.value}">Sky</span>
+            </label>
+        </fieldset>
+        <button type="submit">Save appearance</button>
+    </form>
+</main>
+<script src="/js/appearance.js" defer></script>
+</body>
+</html>
