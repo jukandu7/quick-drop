@@ -1,5 +1,7 @@
 package com.example.quickdrop.history;
 
+import com.example.quickdrop.appearance.AppearanceService;
+import com.example.quickdrop.controller.DeviceNames;
 import com.example.quickdrop.presentation.DisplayFormats;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,15 +17,17 @@ import java.util.List;
 @RequestMapping("/api/history")
 public class HistoryController {
     private final HistoryService history;
+    private final AppearanceService appearance;
 
-    public HistoryController(HistoryService history) {
+    public HistoryController(HistoryService history, AppearanceService appearance) {
         this.history = history;
+        this.appearance = appearance;
     }
 
     @GetMapping
     public ResponseEntity<List<HistoryView>> list() {
         return ResponseEntity.ok().header("Cache-Control", "no-store")
-                .body(history.recent().stream().map(HistoryView::of).toList());
+                .body(history.recent().stream().map(entry -> HistoryView.of(entry, appearance.hostName())).toList());
     }
 
     @DeleteMapping
@@ -33,9 +37,12 @@ public class HistoryController {
     }
 
     public record HistoryView(String kind, String title, String detail, Instant at, String atLabel) {
-        static HistoryView of(HistoryEntry entry) {
+        static HistoryView of(HistoryEntry entry, String hostName) {
             String device = entry.getDevice();
-            String inSentence = device.isEmpty() ? device : Character.toLowerCase(device.charAt(0)) + device.substring(1);
+            // The same list is read on the computer and on phones, so name the computer instead of saying "this".
+            String inSentence = DeviceNames.HOST.equals(device)
+                    ? (hostName == null || hostName.isBlank() ? "the host computer" : hostName)
+                    : device.isEmpty() ? device : Character.toLowerCase(device.charAt(0)) + device.substring(1);
             String size = entry.getBytes() == null ? "" : " · " + DisplayFormats.size(entry.getBytes());
             String subject = entry.getSubject() == null ? "" : entry.getSubject();
             return switch (entry.getKind()) {

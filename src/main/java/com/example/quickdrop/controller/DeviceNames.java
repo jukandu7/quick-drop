@@ -6,11 +6,14 @@ import java.util.Locale;
 
 /** A rough, friendly device name from the browser's User-Agent, for alerts and the transfer history. */
 public final class DeviceNames {
+    /** Stored for the computer running Quick Drop; shown with its Appearance name, since "this computer" reads wrong on a phone. */
+    public static final String HOST = "This computer";
+
     private DeviceNames() { }
 
     /** "This computer" for the host itself, otherwise a name from the browser. */
     public static String of(HttpServletRequest request) {
-        if (OwnerAccessService.isLocal(request)) return "This computer";
+        if (OwnerAccessService.isLocal(request)) return HOST;
         return describe(request.getHeader("User-Agent"));
     }
 

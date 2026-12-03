@@ -82,9 +82,18 @@ class HistoryTests {
                 .andExpect(jsonPath("$[1].title").value("notes.txt"))
                 .andExpect(jsonPath("$[1].detail").value("Downloaded with a share link on an Android phone · 5 B"))
                 .andExpect(jsonPath("$[2].kind").value("uploaded"))
-                .andExpect(jsonPath("$[2].detail").value("Uploaded from this computer · 5 B"));
+                .andExpect(jsonPath("$[2].detail").value("Uploaded from the host computer · 5 B"));
         assertThat(repository.findAll()).noneMatch(entry -> String.valueOf(entry.getSubject()).contains("secret"));
         verify(events, atLeastOnce()).historyChanged();
+    }
+
+    @Test
+    void theHostComputerIsCalledByItsNameOnEveryDevice() {
+        HistoryEntry upload = new HistoryEntry(java.time.Instant.now(), HistoryEntry.Kind.UPLOADED, "a.txt", 1L, "This computer");
+        assertThat(HistoryController.HistoryView.of(upload, "James's laptop").detail()).isEqualTo("Uploaded from James's laptop · 1 B");
+        assertThat(HistoryController.HistoryView.of(upload, "").detail()).isEqualTo("Uploaded from the host computer · 1 B");
+        HistoryEntry phone = new HistoryEntry(java.time.Instant.now(), HistoryEntry.Kind.UPLOADED, "b.txt", 1L, "An iPhone");
+        assertThat(HistoryController.HistoryView.of(phone, "James's laptop").detail()).isEqualTo("Uploaded from an iPhone · 1 B");
     }
 
     @Test
