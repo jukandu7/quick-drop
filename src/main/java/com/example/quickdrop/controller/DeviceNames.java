@@ -1,12 +1,20 @@
 package com.example.quickdrop.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import java.util.Locale;
 
-/** A rough, friendly device name from the browser's User-Agent, for "device connected" alerts. */
-final class DeviceNames {
+/** A rough, friendly device name from the browser's User-Agent, for alerts and the transfer history. */
+public final class DeviceNames {
     private DeviceNames() { }
 
-    static String describe(String userAgent) {
+    /** "This computer" for the host itself, otherwise a name from the browser. */
+    public static String of(HttpServletRequest request) {
+        if (OwnerAccessService.isLocal(request)) return "This computer";
+        return describe(request.getHeader("User-Agent"));
+    }
+
+    public static String describe(String userAgent) {
         if (userAgent == null || userAgent.isBlank()) return "A device";
         String agent = userAgent.toLowerCase(Locale.ROOT);
         if (agent.contains("iphone")) return "An iPhone";

@@ -1,8 +1,12 @@
 package com.example.quickdrop.controller;
 
+import com.example.quickdrop.history.HistoryEntry;
+import com.example.quickdrop.history.HistoryService;
 import com.example.quickdrop.share.ShareLinkService;
 import com.example.quickdrop.share.ShareLinkService.FileReference;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.ContentDisposition;
@@ -35,8 +39,24 @@ import static com.example.quickdrop.controller.TransferResponses.*;
 public class DownloadController {
     private final ShareLinkService shareLinkService;
 
+    private HistoryService history;
+
     public DownloadController(ShareLinkService shareLinkService) {
         this.shareLinkService = shareLinkService;
+    }
+
+    // Optional so tests can build this controller without the history.
+    @Autowired(required = false)
+    void setHistory(HistoryService history) {
+        this.history = history;
+    }
+
+    /** Logs a download by someone with a share link. Players fetching later parts of a video are not new downloads. */
+    private void recordShareDownload(String subject, Long bytes, HttpServletRequest request) {
+        if (history == null) return;
+        String range = request.getHeader(HttpHeaders.RANGE);
+        if (range != null && !range.replace(" ", "").startsWith("bytes=0-")) return;
+        history.record(HistoryEntry.Kind.DOWNLOADED, subject, bytes, request);
     }
 
     @GetMapping("/download")
@@ -111,18 +131,31 @@ public class DownloadController {
 
     @GetMapping("/share/{token}")
     public ResponseEntity<Resource> downloadSharedFile(
-            @PathVariable String token
+            @PathVariable String token,
+            HttpServletRequest request
     ) throws IOException {
 
         FileReference file = shareLinkService.findFile(token)
                 .orElse(null);
 
-        return file == null ? ResponseEntity.notFound().build() : createDownloadResponse(file);
+        if (file == null) return ResponseEntity.notFound().build();
+        ResponseEntity<Resource> response = createDownloadResponse(file);
+        if (response.getStatusCode().is2xxSuccessful()) {
+            Long bytes = null;
+            try {
+                bytes = Files.size(file.path());
+            } catch (IOException | RuntimeException sizeUnknown) {
+                // The history still notes the download without a size.
+            }
+            recordShareDownload(file.filename(), bytes, request);
+        }
+        return response;
     }
 
     @GetMapping("/share/bundle/{token}")
     public ResponseEntity<StreamingResponseBody> downloadShareBundle(
-            @PathVariable String token
+            @PathVariable String token,
+            HttpServletRequest request
     ) {
         List<FileReference> files = shareLinkService
                 .findBundleFiles(token);
@@ -130,6 +163,8 @@ public class DownloadController {
         if (files.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+        recordShareDownload(files.size() == 1 ? files.get(0).filename()
+                : files.size() + " files as a ZIP", null, request);
 
         StreamingResponseBody zipBody = outputStream ->
                 // A share recipient's in-flight bundle skips a file replaced or revoked

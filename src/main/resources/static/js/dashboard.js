@@ -97,6 +97,7 @@
         fileEvents.addEventListener("connected", () => {
             scheduleAvailableFilesSync();
             loadClips();
+            loadHistory();
             connection.refresh();
         });
         fileEvents.addEventListener(
@@ -104,6 +105,7 @@
                 scheduleAvailableFilesSync
         );
         fileEvents.addEventListener("clips-changed", loadClips);
+        fileEvents.addEventListener("history-changed", loadHistory);
         fileEvents.addEventListener("device-connected", event => {
             alertUser((event.data || "A device") + " signed in to Quick Drop.", 7000);
             // Pairing codes work once: swap the QR code now instead of at the next 15-second refresh.

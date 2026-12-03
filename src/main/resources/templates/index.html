@@ -204,6 +204,14 @@
     </div>
 </details>
 </section>
+<section id="history-panel" aria-labelledby="history-heading">
+<details id="history-details">
+    <summary><h2 id="history-heading">Activity</h2><span>Uploads, downloads, text, and sign-ins</span></summary>
+    <p id="history-status" role="status" aria-live="polite"></p>
+    <ol id="history-list" aria-label="Recent activity" hidden></ol>
+    <button id="history-clear" type="button" hidden>Clear activity</button>
+</details>
+</section>
 </div>
 <aside class="connection-sidebar" aria-label="Connect and share">
 <!-- The host computer gets one card for connecting devices. Signed-in devices get the panel below instead. -->
@@ -309,6 +317,7 @@
 <script src="/js/dashboard-uploads.js"></script>
 <script src="/js/dashboard-files.js"></script>
 <script src="/js/dashboard-text.js"></script>
+<script src="/js/dashboard-history.js"></script>
 <script src="/js/dashboard.js"></script>
 </body>
 </html>

@@ -1,5 +1,8 @@
 package com.example.quickdrop.controller;
 
+import com.example.quickdrop.history.HistoryEntry;
+import com.example.quickdrop.history.HistoryService;
+import jakarta.servlet.http.HttpServletRequest;
 import com.example.quickdrop.events.FileEventService;
 import com.example.quickdrop.config.TransferLimits;
 import com.example.quickdrop.presentation.DisplayFormats;
@@ -25,8 +28,10 @@ public class UploadController {
     private final ReceiveLinkService receiveLinkService;
     private final FileEventService fileEventService;
     private final TransferLimits limits;
+    private final HistoryService history;
 
-    public UploadController(ShareLinkService shareLinkService, ReceiveLinkService receiveLinkService, FileEventService fileEventService, TransferLimits limits) {
+    public UploadController(ShareLinkService shareLinkService, ReceiveLinkService receiveLinkService, FileEventService fileEventService, TransferLimits limits, HistoryService history) {
+        this.history = history;
         this.shareLinkService = shareLinkService;
         this.receiveLinkService = receiveLinkService;
         this.fileEventService = fileEventService;
@@ -46,7 +51,8 @@ public class UploadController {
     @PostMapping("/receive/{token}/upload")
     public ResponseEntity<ReceiveUploadResult> receiveUpload(
             @PathVariable String token,
-            @RequestParam("file") MultipartFile file
+            @RequestParam("file") MultipartFile file,
+            HttpServletRequest request
     ) throws IOException {
         if (receiveLinkService.findActive(token).isEmpty()) {
             return ResponseEntity.status(HttpStatus.GONE)
@@ -56,11 +62,11 @@ public class UploadController {
                     ));
         }
 
-        return storeReceivedUpload(file);
+        return storeReceivedUpload(file, request);
     }
 
     private ResponseEntity<ReceiveUploadResult> storeReceivedUpload(
-            MultipartFile file
+            MultipartFile file, HttpServletRequest request
     ) throws IOException {
         ResponseEntity<UploadResult> uploadResult = storeUpload(
                 file,
@@ -84,6 +90,7 @@ public class UploadController {
 
         if (uploadResult.getStatusCode().is2xxSuccessful()) {
             fileEventService.fileReceived(result.filename());
+            history.record(HistoryEntry.Kind.RECEIVED, result.filename(), file.getSize(), request);
         }
 
         return ResponseEntity.status(uploadResult.getStatusCode())
@@ -94,7 +101,8 @@ public class UploadController {
     public ResponseEntity<UploadResult> upload(
             @RequestParam("file") MultipartFile file,
             @RequestParam(defaultValue = "24h") String expiration,
-            @RequestParam(defaultValue = "false") boolean overwrite
+            @RequestParam(defaultValue = "false") boolean overwrite,
+            HttpServletRequest request
     ) throws IOException {
         ResponseEntity<UploadResult> uploadResult = storeUpload(
                 file,
@@ -107,6 +115,7 @@ public class UploadController {
         if (uploadResult.getStatusCode().is2xxSuccessful()
                 && result != null) {
             fileEventService.fileUploaded(result.filename());
+            history.record(HistoryEntry.Kind.UPLOADED, result.filename(), file.getSize(), request);
         }
 
         return uploadResult;

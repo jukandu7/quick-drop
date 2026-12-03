@@ -1,5 +1,7 @@
 package com.example.quickdrop.controller;
 
+import com.example.quickdrop.history.HistoryEntry;
+import com.example.quickdrop.history.HistoryService;
 import com.example.quickdrop.events.FileEventService;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -19,6 +21,7 @@ public class OwnerAccessService {
 
     private final OwnerPinService ownerPinService;
     private FileEventService events;
+    private HistoryService history;
 
     public OwnerAccessService(OwnerPinService ownerPinService) {
         this.ownerPinService = ownerPinService;
@@ -28,6 +31,11 @@ public class OwnerAccessService {
     @Autowired(required = false)
     void setEvents(FileEventService events) {
         this.events = events;
+    }
+
+    @Autowired(required = false)
+    void setHistory(HistoryService history) {
+        this.history = history;
     }
 
     public boolean canAccess(HttpServletRequest request) {
@@ -61,6 +69,11 @@ public class OwnerAccessService {
     }
 
     public boolean isLocalRequest(HttpServletRequest request) {
+        return isLocal(request);
+    }
+
+    /** The browser runs on this computer and opened Quick Drop through localhost. */
+    public static boolean isLocal(HttpServletRequest request) {
         try {
             boolean loopbackAddress = InetAddress
                     .getByName(request.getRemoteAddr())
@@ -92,7 +105,9 @@ public class OwnerAccessService {
                 ownerPinService.authenticationVersion()
         );
         // Every sign-in (PIN or pairing) is announced to open owner dashboards.
-        if (events != null) events.deviceConnected(DeviceNames.describe(request.getHeader("User-Agent")));
+        String device = DeviceNames.describe(request.getHeader("User-Agent"));
+        if (events != null) events.deviceConnected(device);
+        if (history != null) history.record(HistoryEntry.Kind.SIGNED_IN, null, null, device);
     }
 
     public void signOut(HttpServletRequest request) {

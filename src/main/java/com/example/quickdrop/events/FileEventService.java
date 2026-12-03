@@ -77,6 +77,11 @@ public class FileEventService {
         broadcast("device-connected", deviceLabel);
     }
 
+    /** Tells owner devices to reload the transfer history. */
+    public void historyChanged() {
+        broadcast("history-changed", "refresh");
+    }
+
     public void fileReceived(String filename) {
         broadcast("file-received", filename);
     }

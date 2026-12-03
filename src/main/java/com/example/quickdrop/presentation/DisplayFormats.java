@@ -21,6 +21,11 @@ public final class DisplayFormats {
         return sentAt == null ? "" : "Sent " + SENT.format(sentAt);
     }
 
+    /** When something in the transfer history happened, e.g. "Dec 3 at 1:15 PM". */
+    public static String happened(Instant at) {
+        return at == null ? "" : SENT.format(at);
+    }
+
     public static String uploaded(Instant uploadedAt) {
         return uploadedAt == null ? "" : "Uploaded " + UPLOADED.format(uploadedAt);
     }
