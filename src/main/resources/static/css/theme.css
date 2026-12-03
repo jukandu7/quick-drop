@@ -377,6 +377,14 @@ body.dashboard-page { margin: 0; background: #10141b; }
 #upload-status:empty, #file-action-status:empty { display: none; }
 #upload-status, #file-action-status, #retry-note { font-size: 0.85rem; }
 .connection-sidebar { min-width: 0; }
+#quick-connect { margin: 0 0 16px; padding: 20px; text-align: center; background: #171e28; border: 1px solid #303a4a; border-radius: 18px; }
+#quick-connect h2 { font-size: 0.95rem; margin: 0 0 14px; }
+.quick-connect-code { display: grid; place-items: center; width: 196px; height: 196px; margin: 0 auto; border-radius: 14px; background: #1b2431; }
+.quick-connect-code #quick-connect-qr { width: 180px; height: 180px; max-width: none; padding: 8px; box-sizing: border-box; border-radius: 10px; background: white; }
+#quick-connect-address { margin: 14px 0 4px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem; color: var(--text); overflow-wrap: anywhere; }
+.quick-connect-note { margin: 0; font-size: 0.75rem; color: var(--muted); }
+/* Phones are already the device being connected; skip the code there. */
+@media (max-width: 760px) { #quick-connect { display: none; } }
 .dashboard-page #connect-device { margin: 0; max-width: none; background: #171e28; border: 1px solid #303a4a; border-radius: 18px; padding: 24px; }
 #connect-device p, #connect-device ol { font-size: 0.8rem; color: var(--muted); }
 #connect-device ol { padding-left: 20px; }

@@ -185,6 +185,15 @@
 </section>
 </div>
 <aside class="connection-sidebar" aria-label="Connect and share">
+<!-- Shown only on the host computer: the quickest way to get a phone connected. -->
+<section id="quick-connect" th:if="${localOwner}" aria-labelledby="quick-connect-heading">
+    <h2 id="quick-connect-heading">Scan to connect your phone</h2>
+    <div class="quick-connect-code">
+        <img id="quick-connect-qr" alt="QR code that opens Quick Drop on your phone" hidden>
+    </div>
+    <p id="quick-connect-address">Checking the network address…</p>
+    <p class="quick-connect-note">Same Wi-Fi as this computer · PIN required</p>
+</section>
 <button id="connect-device-toggle" type="button" aria-expanded="false" aria-controls="connect-device" aria-describedby="device-access-help">Connect your own device</button>
 <p id="device-access-help" class="access-help">Full access with your owner PIN: add, view, download, share, and delete files.</p>
 <section id="connect-device" aria-labelledby="connect-device-heading" hidden>

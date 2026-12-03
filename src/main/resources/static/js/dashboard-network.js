@@ -24,6 +24,19 @@
                 || (image.complete && image.naturalWidth === 0)) image.src = source;
     }
 
+    function updateQuickConnect(connected, shareable) {
+        const quickQr = document.getElementById("quick-connect-qr");
+        const quickAddress = document.getElementById("quick-connect-address");
+        if (!quickQr || !quickAddress) return;
+        quickQr.hidden = !shareable;
+        if (shareable) setQrUrl(quickQr, shareBaseUrl);
+        else quickQr.removeAttribute("src");
+        const message = shareable ? shareBaseUrl.replace(/^https?:\/\//, "")
+                : connected ? "No local network address — check Network settings."
+                : "Waiting for Quick Drop to reconnect…";
+        if (quickAddress.textContent !== message) quickAddress.textContent = message;
+    }
+
     function updateConnectionTools() {
         const connected = connectionState === "connected";
         const shareable = connected && Boolean(shareBaseUrl);
@@ -39,6 +52,7 @@
             ownerAddress.textContent = "";
             ownerQr.removeAttribute("src");
         }
+        updateQuickConnect(connected, shareable);
         networkStatus.hidden = shareable;
         networkStatus.textContent = connected
                 ? "No local network address is available. Connect the host computer to your local network."
