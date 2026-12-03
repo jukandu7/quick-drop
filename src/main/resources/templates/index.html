@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quick Drop</title>
     <link rel="stylesheet" href="/css/theme.css">
+    <th:block th:replace="~{fragments/app-head :: tags}"></th:block>
 </head>
 <body class="dashboard-page" th:attr="data-share-base-url=${shareBaseUrl}">
 <a class="skip-link" href="#main-content">Skip to file transfers</a>
@@ -223,6 +224,7 @@
         <li>Open a browser and type or paste the address below into its address bar.</li>
         <li>Enter your owner PIN, then add files or download them from Your files.</li>
     </ol>
+    <p class="install-tip">Tip: use your browser's <strong>Add to Home Screen</strong> to open Quick Drop like an app.</p>
     <p><a id="owner-address" th:href="${shareBaseUrl}" th:text="${shareBaseUrl}" hidden></a></p>
     <button id="copy-owner-link" type="button" disabled>Copy address</button>
     <p id="network-status">Checking the host computer's network address...</p>

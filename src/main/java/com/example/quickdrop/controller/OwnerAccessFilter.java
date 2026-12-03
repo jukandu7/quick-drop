@@ -23,7 +23,10 @@ public class OwnerAccessFilter extends OncePerRequestFilter {
     // never silently expose it to unauthenticated remote clients.
     private static final Set<String> PUBLIC_ASSETS = Set.of(
             "/css/theme.css", "/fonts/Roboto-Variable.ttf", "/fonts/OFL.txt",
-            "/js/upload-batch.js", "/js/live-status.js", "/js/receive.js"
+            "/js/upload-batch.js", "/js/live-status.js", "/js/receive.js",
+            // App install details: the phone fetches these before anyone signs in.
+            "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",
+            "/icons/apple-touch-icon.png", "/icons/favicon-32.png"
     );
 
     private final OwnerAccessService ownerAccessService;

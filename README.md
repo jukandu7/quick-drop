@@ -51,6 +51,7 @@ References: [jpackage](https://docs.oracle.com/en/java/javase/26/docs/specs/man/
 - **Send and receive:** drag and drop files, track upload progress, and retry failed uploads.
 - **Download together:** select multiple files to download as a ZIP.
 - **Connect your devices:** unlock the dashboard with an owner PIN of 4 to 12 digits.
+- **Use it like an app:** add Quick Drop to your phone's home screen for its own icon. On iPhone it opens full screen; full installation on Android needs the HTTPS mode, because browsers only install apps from secure connections.
 - **Share selected files:** generate download links and QR codes.
 - **Accept guest uploads:** create temporary upload-only links without sharing your owner PIN.
 - **Set file expiration:** choose one hour, 24 hours, seven days, or no expiration.

@@ -199,7 +199,8 @@ class OwnerAccessFilterTests {
             for (String path : new String[]{"/owner/login", "/owner/setup", "/send",
                     "/receive/token", "/receive/token/status", "/share/token", "/share/bundle/token",
                     "/pair/token", "/css/theme.css", "/js/upload-batch.js", "/js/live-status.js",
-                    "/js/receive.js", "/fonts/Roboto-Variable.ttf", "/fonts/OFL.txt"}) {
+                    "/js/receive.js", "/fonts/Roboto-Variable.ttf", "/fonts/OFL.txt",
+                    "/manifest.json", "/icons/icon-192.png", "/icons/apple-touch-icon.png"}) {
                 var request = request(method, path, "192.168.1.25");
                 var chain = new MockFilterChain();
                 filter.doFilter(request, new MockHttpServletResponse(), chain);
