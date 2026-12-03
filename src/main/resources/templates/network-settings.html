@@ -33,9 +33,9 @@
         <button type="submit">Use address</button>
     </form>
     <p th:if="${selectionMissing}">Your selected adapter address is unavailable. Reconnect it or choose another address.</p>
-    <p class="field-hint">Your selection applies until Quick Drop restarts.</p>
+    <p class="field-hint">Quick Drop remembers your choice and uses it again after a restart, as long as that network is connected.</p>
     <details class="network-guidance"><summary>Keeping your devices connected</summary>
-    <p>Set QUICKDROP_NETWORK_ADDRESS before starting the app to keep a preferred address across restarts.</p>
+    <p>If you connect to a different network, Quick Drop goes back to automatic selection until you choose again. To force an address every time, set QUICKDROP_NETWORK_ADDRESS before starting the app.</p>
     <p>Automatic selection cannot guarantee reachability. Check the displayed link on another device. For HTTPS, the selected address must be covered by your certificate.</p>
     <p>Previously copied links keep their original address. Generate new links after changing networks.</p>
     </details>

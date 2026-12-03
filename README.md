@@ -238,12 +238,15 @@ Other dashboards pick it up on their next status refresh. Already copied links a
 unchanged. If a selected address disappears, Quick Drop stops advertising it instead
 of switching silently to another adapter.
 
-Dashboard selections last until restart. Set `QUICKDROP_NETWORK_ADDRESS` (for example,
+Dashboard selections are saved in `data/network.properties` and restored at startup
+when that address is still present; on a different network Quick Drop falls back to
+automatic selection. Set `QUICKDROP_NETWORK_ADDRESS` (for example,
 `192.168.1.20`) or `quickdrop.network-address` for a startup preference. An unavailable
 configured address produces no share URL until it returns or you choose another one.
 `QUICKDROP_PUBLIC_BASE_URL` takes precedence and disables the adapter selector; use it
 for a hostname or a manually configured origin. Automatic detection inspects active
-IPv4 adapters locally, prefers non-virtual private addresses, and never routes toward
+IPv4 adapters locally, prefers Wi-Fi and Ethernet, then other adapters, then VPNs, and
+puts virtual adapters (Hyper-V, WSL, Docker, virtual machines) last. It never routes toward
 an external DNS server. VPNs can also use private addresses, so verify the chosen URL
 from another device. HTTPS certificates must cover the chosen address or hostname.
 
