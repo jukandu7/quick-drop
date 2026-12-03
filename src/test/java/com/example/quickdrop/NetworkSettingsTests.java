@@ -60,6 +60,8 @@ class NetworkSettingsTests {
         assertThat(page.getResponse().getStatus()).isEqualTo(200);
         String html = page.getResponse().getContentAsString();
         assertThat(html).contains("Wi-Fi", "100.64.1.2", "VPN", "name=\"_csrf\"");
+        // The host computer sees the HTTPS switch, which starts off.
+        assertThat(html).contains("id=\"https\"", "Off. Connections are not encrypted.", "Turn on HTTPS");
         var matcher = Pattern.compile("id=\"csrf-token\"[^>]*content=\"([^\"]+)\"").matcher(html);
         assertThat(matcher.find()).isTrue();
         var result = mvc.perform(post("/owner/network")

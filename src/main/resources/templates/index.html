@@ -214,6 +214,7 @@
     </div>
     <p id="quick-connect-address">Checking the network address…</p>
     <p id="quick-connect-note" class="quick-connect-note">Same Wi-Fi as this computer · PIN required</p>
+    <p class="quick-connect-note" th:if="${builtInHttpsActive}">New phone? <a href="/owner/network#https">Set it up for HTTPS</a> first.</p>
     <button id="copy-quick-address" type="button" disabled>Copy address</button>
     <details id="quick-connect-more">
         <summary>Connect without the camera</summary>

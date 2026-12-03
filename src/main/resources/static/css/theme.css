@@ -703,3 +703,18 @@ body.settings-page { max-width: 680px; margin: 30px auto; padding: 0 20px; }
 @media (max-width: 760px) {
     .brand-host { max-width: 40vw; }
 }
+
+/* Network settings: built-in HTTPS. */
+.https-settings { border-top: 1px solid #303a4a; margin-top: 28px; padding-top: 8px; }
+.https-settings h2 { font-size: 1.15rem; margin: 16px 0 8px; }
+.settings-page main .https-state { display: inline-block; margin: 4px 0 0; padding: 6px 12px; border-radius: 999px; border: 1px solid #39465a; color: var(--text); font-size: 0.8rem; }
+.settings-page main .https-state[data-state="on"] { border-color: #508d65; background: #183e2b; color: #b4f0ca; }
+.settings-page main .https-state[data-state="pending"] { border-color: #8a713a; background: #2a2416; color: #ffe2a1; }
+.https-steps { margin: 24px 0 0; padding-left: 22px; font-size: 0.9rem; color: var(--muted); }
+.https-steps li { margin-bottom: 18px; }
+.https-steps strong { display: block; color: var(--text); margin-bottom: 4px; }
+.https-steps form { margin-top: 10px; }
+.https-setup-qr { display: block; width: 180px; height: 180px; margin: 12px 0 8px; padding: 8px; background: white; border-radius: 10px; }
+.https-setup-url, .https-fingerprint code { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; overflow-wrap: anywhere; color: var(--muted); }
+.https-fingerprint { margin-top: 8px; font-size: 0.85rem; }
+.https-fingerprint summary { cursor: pointer; color: var(--accent); }

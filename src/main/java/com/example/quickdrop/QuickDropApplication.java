@@ -13,6 +13,8 @@ public class QuickDropApplication {
 		if (Boolean.getBoolean("quickdrop.desktop")) {
 			com.example.quickdrop.desktop.DesktopLauncher.configure(application);
 		}
+		// After the desktop launcher, which decides where settings and certificates live.
+		com.example.quickdrop.tls.BuiltInHttps.configure(application);
 		application.run(args);
 	}
 

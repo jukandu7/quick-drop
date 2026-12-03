@@ -40,6 +40,59 @@
     <p>Automatic selection cannot guarantee reachability. Check the displayed link on another device. For HTTPS, the selected address must be covered by your certificate.</p>
     <p>Previously copied links keep their original address. Generate new links after changing networks.</p>
     </details>
+
+    <section id="https" class="https-settings" aria-labelledby="https-heading">
+        <h2 id="https-heading">HTTPS</h2>
+        <th:block th:if="${httpsManual}">
+            <p class="https-state" data-state="on">On, with the certificate you configured.</p>
+            <p>Manage it with the https profile. The built-in switch is turned off while your own certificate is in use.</p>
+        </th:block>
+        <th:block th:unless="${httpsManual}">
+            <p>HTTPS encrypts your PIN, files, and text as they travel between devices. It also lets Android install Quick Drop as an app.</p>
+            <p class="https-state" th:attr="data-state=${httpsActive and httpsSwitchedOn ? 'on' : (httpsActive or httpsSwitchedOn ? 'pending' : 'off')}"
+               th:text="${httpsActive and httpsSwitchedOn} ? 'On. Connections are encrypted.'
+                      : (${httpsSwitchedOn} ? 'Turns on when Quick Drop restarts.'
+                      : (${httpsActive} ? 'Turns off when Quick Drop restarts.' : 'Off. Connections are not encrypted.'))">Off.</p>
+            <form th:if="${httpsHost}" action="/owner/https" method="post">
+                <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                <input type="hidden" name="enabled" th:value="${!httpsSwitchedOn}">
+                <button type="submit" th:text="${httpsSwitchedOn} ? 'Turn off HTTPS' : 'Turn on HTTPS'">Turn on HTTPS</button>
+            </form>
+            <p th:unless="${httpsHost}" class="field-hint">Switch HTTPS on or off from the computer running Quick Drop.</p>
+
+            <ol class="https-steps" th:if="${httpsSwitchedOn and httpsFingerprint != null}">
+                <li>
+                    <strong>Trust the certificate on this computer.</strong>
+                    <form th:if="${httpsHost and httpsWindows}" action="/owner/https/trust-this-computer" method="post">
+                        <input type="hidden" name="_csrf" th:value="${csrfToken}">
+                        <button type="submit">Trust on this computer</button>
+                        <small class="field-hint">Windows asks you to confirm. Edge and Chrome use it right away.</small>
+                    </form>
+                    <p th:unless="${httpsHost and httpsWindows}">
+                        <a href="/owner/https/certificate">Download the certificate</a>, open it, and mark it as trusted for websites.
+                    </p>
+                </li>
+                <li th:unless="${httpsActive}">
+                    <strong>Restart Quick Drop.</strong>
+                    Stop it, then start it again. Its address changes to https:// on port 8443. Old http:// links and home-screen shortcuts keep working and send devices to the new address.
+                </li>
+                <li>
+                    <strong>Set up each phone or tablet once.</strong>
+                    <th:block th:if="${phoneSetupUrl}">
+                        <span>Scan this on the phone, or open the address in its browser, then follow the steps.</span>
+                        <img class="https-setup-qr" th:src="@{/qr(text=${phoneSetupUrl})}" alt="QR code that opens the HTTPS setup page on your phone">
+                        <code class="https-setup-url" th:text="${phoneSetupUrl}"></code>
+                    </th:block>
+                    <span th:unless="${phoneSetupUrl}">After the restart, a QR code here walks each phone through it.</span>
+                </li>
+            </ol>
+            <details class="https-fingerprint" th:if="${httpsFingerprint != null}">
+                <summary>Certificate fingerprint</summary>
+                <p>Phones show this as the SHA-256 fingerprint. It should match before you trust the certificate.</p>
+                <code th:text="${httpsFingerprint}"></code>
+            </details>
+        </th:block>
+    </section>
 </main>
 </body>
 </html>

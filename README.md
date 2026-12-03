@@ -51,7 +51,7 @@ References: [jpackage](https://docs.oracle.com/en/java/javase/26/docs/specs/man/
 - **Send and receive:** drag and drop files, track upload progress, and retry failed uploads.
 - **Download together:** select multiple files to download as a ZIP.
 - **Connect your devices:** unlock the dashboard with an owner PIN of 4 to 12 digits, or scan the QR code on the host computer to sign in a phone without typing it. If a phone is lost or borrowed, choose **Sign out other devices** on the host computer to end every remote session without changing the PIN.
-- **Use it like an app:** add Quick Drop to your phone's home screen for its own icon. On iPhone it opens full screen; full installation on Android needs the HTTPS mode, because browsers only install apps from secure connections.
+- **Use it like an app:** add Quick Drop to your phone's home screen for its own icon. On iPhone it opens full screen; full installation on Android needs HTTPS, which you can turn on in Network settings.
 - **Make it yours:** name the computer and pick an accent colour under Appearance. The name shows in the header, the browser tab, and on pairing and upload pages, so you can tell computers apart.
 - **Share selected files:** generate download links and QR codes.
 - **Accept guest uploads:** create temporary upload-only links without sharing your owner PIN.
@@ -118,6 +118,18 @@ Owner login allows five attempts per client before a one-minute cooldown. Repeat
 PIN changes require the current PIN once setup is complete. Forms and browser uploads include a session-bound CSRF token; requests with missing tokens or a foreign browser origin are rejected. After restarting the server or signing out, refresh old tabs before submitting another action. API clients must first load a page, retain its session cookie, and send its token as `X-CSRF-Token` (or `_csrf` for URL-encoded forms).
 
 ## HTTPS and public addresses
+
+### Built-in HTTPS (easiest)
+
+On the host computer, open **Network settings** and choose **Turn on HTTPS**. Quick Drop creates its own certificate authority in `data/tls/`, then:
+
+1. **Trust it on this computer.** On Windows, **Trust on this computer** adds it for Edge and Chrome after you confirm the Windows prompt. Elsewhere, download the certificate and mark it trusted.
+2. **Restart Quick Drop.** It now serves HTTPS on port `8443`. Port `8080` keeps answering, sending old `http://` links and home-screen shortcuts to the HTTPS address.
+3. **Set up each phone or tablet once.** Scan the QR code in Network settings. It opens a setup page with steps for iPhone and Android and the certificate to install.
+
+The server certificate covers `localhost` and every IPv4 address on the computer. It renews itself, and Quick Drop reissues it at startup when a new network address appears. Devices stay set up because the authority stays the same. Compare the SHA-256 fingerprint in Network settings with the one the phone shows before trusting it. Turn HTTPS off the same way and restart. `QUICKDROP_HTTPS_PORT` and `QUICKDROP_HTTP_PORT` change the two ports. A certificate you configure yourself with the `https` profile, described below, always takes priority.
+
+### Your own certificate
 
 Quick Drop supports direct HTTPS through its embedded server. The `https` profile uses port `8443`, TLS 1.2/1.3, and Secure, HttpOnly session cookies. It serves HTTPS only; the default HTTP listener is not started alongside it. Generated device, guest, and download links use the same configured address.
 
