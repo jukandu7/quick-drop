@@ -126,7 +126,9 @@ class LiveStatusTests {
 
         assertReceivingOff(successfulJson(localGet("/api/status")).get("receiving"));
         assertInactiveSender(successfulJson(remoteGet("/receive/" + TOKEN + "/status")));
-        verify(repository, times(2)).deleteAllByExpiresAtBefore(any(Instant.class));
+        // Status polling, including the public sender page, never writes.
+        verify(repository, never()).deleteAllByExpiresAtBefore(any(Instant.class));
+        verify(repository, never()).deleteAll(any());
     }
 
     @Test

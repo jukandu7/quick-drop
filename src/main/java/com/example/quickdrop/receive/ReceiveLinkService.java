@@ -6,7 +6,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,32 +36,21 @@ public class ReceiveLinkService {
         return new LinkDetails(link.getToken(), link.getExpiresAt());
     }
 
-    @Transactional
+    /**
+     * Read-only: the public sender status page polls this, so it must never
+     * write. Expired links are removed by the scheduled cleanup, and start()
+     * already keeps at most one link.
+     */
+    @Transactional(readOnly = true)
     public Optional<LinkDetails> findCurrentActive() {
         Instant currentTime = Instant.now();
-        repository.deleteAllByExpiresAtBefore(currentTime);
-
-        List<ReceiveLink> links = repository
-                .findAllByOrderByExpiresAtDesc();
-
-        links.removeIf(link ->
-                !link.getExpiresAt().isAfter(currentTime)
-        );
-
-        if (links.isEmpty()) {
-            return Optional.empty();
-        }
-
-        ReceiveLink current = links.getFirst();
-
-        if (links.size() > 1) {
-            repository.deleteAll(links.subList(1, links.size()));
-        }
-
-        return Optional.of(toDetails(current));
+        return repository.findAllByOrderByExpiresAtDesc().stream()
+                .filter(link -> link.getExpiresAt().isAfter(currentTime))
+                .findFirst()
+                .map(this::toDetails);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Optional<LinkDetails> findActive(String token) {
         return findCurrentActive()
                 .filter(link -> link.token().equals(token));

@@ -77,6 +77,10 @@ class ReceivingModeTests {
         receiveLinkRepository.saveAndFlush(expired);
 
         assertThat(receiveLinkService.findCurrentActive()).isEmpty();
+        assertThat(receiveLinkService.findActive("expired-token")).isEmpty();
+        // Lookups are read-only; the scheduled cleanup removes expired links.
+        assertThat(receiveLinkRepository.count()).isEqualTo(1);
+        receiveLinkService.deleteExpiredLinks();
         assertThat(receiveLinkRepository.count()).isZero();
     }
 
