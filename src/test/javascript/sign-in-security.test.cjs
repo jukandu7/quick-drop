@@ -15,9 +15,11 @@ test('a device signing in swaps the one-time pairing code right away', () => {
 
 test('only the host dashboard shows the sign-out-other-devices button', () => {
     const index = fs.readFileSync(path.join(templates, 'index.html'), 'utf8');
-    const hostOnly = index.slice(index.indexOf('<section id="quick-connect" th:if="${localOwner}"'));
-    const section = hostOnly.slice(0, hostOnly.indexOf('</section>'));
-    assert.match(section, /action="\/owner\/sign-out-others"/);
-    assert.match(section, /name="_csrf"/);
+    // Inside the connect section, which stays visible on narrow windows (the QR card does not).
+    const connect = index.slice(index.indexOf('<section id="connect-device"'));
+    const section = connect.slice(0, connect.indexOf('</section>'));
+    const form = section.slice(section.indexOf('<form id="sign-out-others"'));
+    assert.match(form, /^<form id="sign-out-others" th:if="\$\{localOwner\}" action="\/owner\/sign-out-others"/);
+    assert.match(form, /name="_csrf"/);
     assert.equal(index.split('/owner/sign-out-others').length, 2);
 });
